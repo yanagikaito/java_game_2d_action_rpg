@@ -3148,6 +3148,10 @@ public class Player extends Entity {
                     return;
                 }
 
+                if (obj instanceof object.ObjStoneBlock) {
+                    return;
+                }
+
                 String text;
                 if (canObtainItem(obj)) {
                     text = obj.getName() + " を手に入れた!";

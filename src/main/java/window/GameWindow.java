@@ -1051,7 +1051,7 @@ public class GameWindow extends JPanel implements Window, Runnable {
                 ui.drawBossCutscene(g2);
             }
 
-            if (keyHandler.isShowDebugText()) {
+            if (keyHandler.isShowDebugText() && gameState == GameState.PLAY) {
 
                 int tileSize = FrameApp.getTileSize();
                 long drawEnd = System.nanoTime();
