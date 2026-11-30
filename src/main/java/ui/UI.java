@@ -190,7 +190,6 @@ public class UI {
     }
 
     // 演出をスタートする
-    // 演出をスタートする（Entity を継承した任意のボス型を受け取れるジェネリックスメソッド）
     public <T extends Entity> void startBossCutscene(T boss) {
         if (boss == null) {
             return;
@@ -727,7 +726,6 @@ public class UI {
         }
     }
 
-
     public void returnToTitleFromGameOver() {
 
         // キー入力状態をリセット（エンターキーの持ち越しを防ぐ）
@@ -1122,7 +1120,7 @@ public class UI {
                 (centerX - tileSize) + 15,
                 // 2段目
                 // 左から2番目
-                (int) (centerX - (tileSize * 1.5)),
+                (centerX - tileSize) + 3,
                 // 2段目
                 // 左から3番目
                 (tileSize * 8) - 20,
@@ -1137,7 +1135,7 @@ public class UI {
 
         int[] drawYList = {
                 tileSize * 6,
-                tileSize * 3,
+                (int) (tileSize * 6.5),
                 tileSize * 3,
                 tileSize * 4,
                 tileSize * 4,
@@ -1147,8 +1145,61 @@ public class UI {
         // 所持数に応じて描画する最大6枚
         int drawCount = Math.min(fragmentCount, drawXList.length);
 
+        if (gameWindow.getKeyHandler().isShowDebugText()) {
+
+            // デバッグ用：タイルサイズの赤い枠線と、UI全体の (col, row) 座標グリッドを描画
+            boolean debugDrawBounds = true;
+            boolean debugDrawGridCoords = true;
+
+            for (int i = 0; i < drawCount; i++) {
+                int x = drawXList[i];
+                int y = drawYList[i];
+
+                g2.drawImage(fragmentImage, x, y, DRAW_SIZE, DRAW_SIZE, null);
+
+                if (debugDrawBounds) {
+                    g2.setColor(Color.RED);
+                    g2.setStroke(new BasicStroke(1f));
+                    g2.drawRect(x, y, DRAW_SIZE - 1, DRAW_SIZE - 1);
+                    g2.setColor(Color.YELLOW);
+                    g2.drawString(String.valueOf(i + 1), x + 2, y + 12);
+                }
+            }
+
+            if (debugDrawGridCoords && tileSize > 0) {
+                drawTileCoordinateGrid(g2, FrameApp.getScreenWidth(), FrameApp.getScreenHeight(), tileSize);
+            }
+        }
+
         for (int i = 0; i < drawCount; i++) {
             g2.drawImage(fragmentImage, drawXList[i], drawYList[i], DRAW_SIZE, DRAW_SIZE, null);
+        }
+    }
+
+    private void drawTileCoordinateGrid(Graphics2D g2, int screenWidth, int screenHeight, int tileSize) {
+        int cols = (int) Math.ceil((double) screenWidth / tileSize);
+        int rows = (int) Math.ceil((double) screenHeight / tileSize);
+
+        g2.setStroke(new BasicStroke(1f));
+        g2.setFont(new Font("Monospaced", Font.PLAIN, 10));
+
+        for (int row = 0; row < rows; row++) {
+            for (int col = 0; col < cols; col++) {
+                int tx = col * tileSize;
+                int ty = row * tileSize;
+
+                // タイル枠線（薄めのシアン）
+                g2.setColor(new Color(0, 255, 255, 70));
+                g2.drawRect(tx, ty, tileSize - 1, tileSize - 1);
+
+                // (col, row) ラベル
+                String label = col + "," + row;
+                g2.setColor(new Color(0, 0, 0, 160));
+                g2.fillRect(tx + 1, ty + 1, label.length() * 6 + 3, 11);
+
+                g2.setColor(Color.CYAN);
+                g2.drawString(label, tx + 2, ty + 10);
+            }
         }
     }
 

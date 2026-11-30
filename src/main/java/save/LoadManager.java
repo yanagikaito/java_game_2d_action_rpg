@@ -69,7 +69,7 @@ public class LoadManager {
                 player.setGreenForceFragmentCount(0);
             }
 
-            // 取得済みボスかけらキーの復元（INTビットフラグ）
+            // ロード時に取得済みボスかけらキーの復元（INTビットフラグ）
             try {
                 int bossFlags = rs.getInt("obtained_fragment_boss_keys");
                 restoreObtainedBossKeys(player, bossFlags);
@@ -289,6 +289,7 @@ public class LoadManager {
 
     private static void restoreObtainedBossKeys(Player player, int flags) {
         if ((flags & FLAG_GREEN_GOBLIN) != 0) {
+            System.out.println("[DEBUG]flags = " + flags);
             player.addObtainedFragmentBossKey("entity.type.GreenGoblinType");
         }
         if ((flags & FLAG_CRAB_GUARDIAN) != 0) {
@@ -299,7 +300,7 @@ public class LoadManager {
     private static int determineMaxStackForType(int typeId) {
         // 各消費アイテム
         return switch (typeId) {
-            case 14, 15, 16, 26 -> 99;
+            case 15, 16, 17, 27 -> 99;
             default -> 1;
         };
     }
