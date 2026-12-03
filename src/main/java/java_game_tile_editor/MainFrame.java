@@ -33,6 +33,9 @@ public class MainFrame extends JFrame {
     private final Map<Integer, Image> tileImages = new HashMap<>();
     private final MapCanvas canvas;
 
+    private int selectedTileX = -1;
+    private int selectedTileY = -1;
+
     private final Image eventIcon;
     private final JPanel propertyPanel = new JPanel();
     private String lastShownEventId = null;
@@ -90,6 +93,19 @@ public class MainFrame extends JFrame {
         if (tmpDoor != null) canvas.setDoorImage(tmpDoor);
         if (tmpKey != null) canvas.setKeyImage(tmpKey);
         if (tmpStoneBlock != null) canvas.setStoneBlockImage(tmpStoneBlock);
+
+        // イベントリスナーを登録する
+        canvas.setSelectionListener(ev -> {
+            if (ev != null) {
+                selectedTileX = ev.getX();
+                selectedTileY = ev.getY();
+                syncEventSelector(ev.getX(), ev.getY(), ev.getId());
+            } else {
+                syncEventSelector(selectedTileX >= 0 ? selectedTileX : null,
+                        selectedTileY >= 0 ? selectedTileY : null,
+                        null);
+            }
+        });
 
         JButton importTxt = new JButton("Import TXT");
         importTxt.addActionListener(e -> {
@@ -225,6 +241,37 @@ public class MainFrame extends JFrame {
         setResizable(false);
         setLocationRelativeTo(null);
         setDefaultCloseOperation(EXIT_ON_CLOSE);
+    }
+
+    private db.MapEvent createEventAt(int x, int y) {
+        String id = "ev_" + x + "_" + y + "_" + java.util.UUID.randomUUID().toString().substring(0, 6);
+        db.MapEvent newEv = new db.MapEvent(id, x, y);
+        newEv.setMapId(currentMapId);
+
+        String inheritedName = null;
+        for (db.MapEvent existing : model.getAllEvents()) {
+            if (existing.getX() == x && existing.getY() == y) {
+                String n = existing.getName();
+                if (n != null && !n.isBlank()) {
+                    if (n.startsWith("NpcOldMan")) {
+                        inheritedName = n;
+                        break;
+                    }
+                    if (inheritedName == null) {
+                        inheritedName = n;
+                    }
+                }
+            }
+        }
+        newEv.setName(inheritedName != null ? inheritedName : "New Event");
+        newEv.setTrigger("interact");
+
+        model.addEvent(newEv);
+        selectedTileX = x;
+        selectedTileY = y;
+        syncEventSelector(x, y, id);
+        canvas.repaint();
+        return newEv;
     }
 
     private void syncEventSelector(Integer focusX, Integer focusY, String selectEventId) {
