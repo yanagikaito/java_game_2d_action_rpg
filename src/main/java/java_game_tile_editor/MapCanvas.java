@@ -8,6 +8,7 @@ import java.awt.*;
 import java.awt.event.MouseAdapter;
 import java.awt.event.MouseEvent;
 import java.util.Map;
+import java.util.function.Consumer;
 
 public class MapCanvas extends JPanel implements Scrollable {
 
@@ -103,13 +104,32 @@ public class MapCanvas extends JPanel implements Scrollable {
                     }
 
                     if ("event".equalsIgnoreCase(currentTool)) {
-                        // イベントツールの場合は、ドラッグ中に意図せず大量生成されないよう
-                        // 「押した瞬間（mousePressed）」のみ新規作成されるようにガードを入れる
                         if (e.getID() == MouseEvent.MOUSE_PRESSED) {
                             String id = generateEventId();
                             MapEvent ne = new MapEvent(id, tx, ty);
-                            ne.setName("event_" + id);
+
+                            // 同じ座標 (tx, ty) にすでに NpcOldMan（または名前の付いた既存イベント）があるか探す
+                            String inheritedName = null;
+                            for (MapEvent existing : model.getAllEvents()) {
+                                if (existing.getX() == tx && existing.getY() == ty) {
+                                    String n = existing.getName();
+                                    if (n != null && !n.isBlank()) {
+                                        // "NpcOldMan" で始まるイベントを最優先で引き継ぐ
+                                        if (n.startsWith("NpcOldMan")) {
+                                            inheritedName = n;
+                                            break;
+                                        }
+                                        if (inheritedName == null) {
+                                            inheritedName = n;
+                                        }
+                                    }
+                                }
+                            }
+
+                            // 同じ座標に既存イベントがあればその名前（NpcOldMan）、なければデフォルト名
+                            ne.setName(inheritedName != null ? inheritedName : "event_" + id);
                             ne.setTrigger("interact");
+
                             model.addEvent(ne);
                             selectedEventId = id;
                             fireSelectionChanged(ne);
@@ -360,5 +380,9 @@ public class MapCanvas extends JPanel implements Scrollable {
 
     public void setStoneBlockImage(Image stoneBlockImage) {
         this.stoneBlockImage = stoneBlockImage;
+    }
+
+    public void setSelectionListener(Consumer<MapEvent> selectionListener) {
+        this.selectionListener = selectionListener;
     }
 }

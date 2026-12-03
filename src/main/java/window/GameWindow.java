@@ -171,12 +171,17 @@ public class GameWindow extends JPanel implements Window, Runnable {
      */
 
     private String resolveOldManEventId() {
-        if (player != null && player.getGreenForceFragmentCount() >= 1) {
-            // 1枚以上所持時
-            return "ev_1a1f84ed29b_6b4a";
+        int count = (player != null) ? player.getGreenForceFragmentCount() : -1;
+        String resolved;
+        if (count == 1) {
+            resolved = "ev_1a1f84ed29b_6b4a";
+        } else if (count == 2) {
+            resolved = "ev_1a23bc1bf08_be13";
+        } else {
+            resolved = "ev_19f0d3eff03_e5c1";
         }
-        // 0枚時
-        return "ev_19f0d3eff03_e5c1";
+        System.out.println("[OldMan] fragmentCount=" + count + " -> resolvedId=" + resolved);
+        return resolved;
     }
 
     private void initMapBgm() {

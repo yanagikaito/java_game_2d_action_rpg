@@ -33,6 +33,7 @@ public class NpcOldMan extends Entity {
     private boolean following = false;
     private String eventId;
     private boolean caveEventApplied = false;
+    private String lastAppliedOldManEventId = null;
 
     public NpcOldMan(GameWindow gameWindow, db.MapEvent ev) {
         super(gameWindow);
@@ -235,20 +236,32 @@ public class NpcOldMan extends Entity {
 
     private void updateEventByProgress() {
 
-        if (caveEventApplied) return;
-        
         if (getGameWindow() == null || getGameWindow().getPlayer() == null) return;
 
         int fragmentCount = getGameWindow().getPlayer().getGreenForceFragmentCount();
-        if (fragmentCount >= 1) {
-            db.MapModel model = getGameWindow().getModel();
-            if (model != null) {
+        String targetId;
+        if (fragmentCount >= 2) {
+            targetId = "ev_1a23bc1bf08_be13"; // 2枚所持時
+        } else if (fragmentCount == 1) {
+            targetId = "ev_1a1f84ed29b_6b4a"; // 1枚所持時
+        } else {
+            targetId = "ev_19f0d3eff03_e5c1"; // 0枚時
+        }
+
+        // すでに同じイベントを適用済みなら何もしない
+        if (targetId.equals(lastAppliedOldManEventId)) {
+            return;
+        }
+
+        db.MapModel model = getGameWindow().getModel();
+        if (model != null) {
+            if (lastAppliedOldManEventId == null) {
                 model.loadEventsFromDb(1);
-                db.MapEvent nextEv = model.getEventById("ev_1a1f84ed29b_6b4a");
-                if (nextEv != null) {
-                    this.applyMapEvent(nextEv);
-                    caveEventApplied = true;
-                }
+            }
+            db.MapEvent nextEv = model.getEventById(targetId);
+            if (nextEv != null) {
+                this.applyMapEvent(nextEv);
+                lastAppliedOldManEventId = targetId;
             }
         }
     }
