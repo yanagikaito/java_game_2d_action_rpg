@@ -214,7 +214,7 @@ public class MainFrame extends JFrame {
         propertyPanel.add(eventSelector, BorderLayout.NORTH);
         propertyPanel.add(propertyContentPanel, BorderLayout.CENTER);
 
-        selector = new JComboBox<>(new Integer[]{1, 2, 3, 4});
+        selector = new JComboBox<>(new Integer[]{1, 2, 3, 4, 5});
         selector.setSelectedItem(currentMapId);
         selector.addActionListener(e -> {
             currentMapId = (Integer) selector.getSelectedItem();
@@ -241,37 +241,6 @@ public class MainFrame extends JFrame {
         setResizable(false);
         setLocationRelativeTo(null);
         setDefaultCloseOperation(EXIT_ON_CLOSE);
-    }
-
-    private db.MapEvent createEventAt(int x, int y) {
-        String id = "ev_" + x + "_" + y + "_" + java.util.UUID.randomUUID().toString().substring(0, 6);
-        db.MapEvent newEv = new db.MapEvent(id, x, y);
-        newEv.setMapId(currentMapId);
-
-        String inheritedName = null;
-        for (db.MapEvent existing : model.getAllEvents()) {
-            if (existing.getX() == x && existing.getY() == y) {
-                String n = existing.getName();
-                if (n != null && !n.isBlank()) {
-                    if (n.startsWith("NpcOldMan")) {
-                        inheritedName = n;
-                        break;
-                    }
-                    if (inheritedName == null) {
-                        inheritedName = n;
-                    }
-                }
-            }
-        }
-        newEv.setName(inheritedName != null ? inheritedName : "New Event");
-        newEv.setTrigger("interact");
-
-        model.addEvent(newEv);
-        selectedTileX = x;
-        selectedTileY = y;
-        syncEventSelector(x, y, id);
-        canvas.repaint();
-        return newEv;
     }
 
     private void syncEventSelector(Integer focusX, Integer focusY, String selectEventId) {
@@ -364,7 +333,7 @@ public class MainFrame extends JFrame {
 
     private void loadTiles() {
 
-        for (int id = 0; id < 26; id++) {
+        for (int id = 0; id < 29; id++) {
 
             try (InputStream is = getClass().getResourceAsStream("/tile_editor/tiles/" + id + ".png")) {
                 if (is == null) {
