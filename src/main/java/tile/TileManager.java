@@ -35,6 +35,8 @@ public class TileManager {
     public static final int STAIRS_UP_TILE_ID = 13;
     public static final int GREEN_GOBLIN_BOSS_TILE = 23;
     public static final int FOREST_TRANSITION_ID = 24;
+    public static final int DESERT_TRANSITION_ID = 28;
+    public static final int DESERT_ENTRANCE_ID = 29;
 
     // 水アニメ関連
     private BufferedImage[] waterFrames;
@@ -53,7 +55,7 @@ public class TileManager {
 
     public TileManager(GameWindow gameWindow) {
         this.gameWindow = gameWindow;
-        tiles = new Tile[26];
+        tiles = new Tile[1049];
         mapTileNum = new int[FrameApp.getMaxWorldCol()][FrameApp.getMaxWorldRow()];
         loadTileImages();
         loadMap(1);
@@ -182,6 +184,19 @@ public class TileManager {
             tiles[25] = new Tile();
             tiles[25].image = ImageIO.read(getClass().getClassLoader().getResourceAsStream("tile/primeval_tree.png"));
             tiles[25].collision = true;
+
+            tiles[26] = new Tile();
+            tiles[26].image = ImageIO.read(getClass().getClassLoader().getResourceAsStream("tile/desert_sand.png"));
+
+            tiles[27] = new Tile();
+            tiles[27].image = ImageIO.read(getClass().getClassLoader().getResourceAsStream("tile/cactus_flower.png"));
+            tiles[27].collision = true;
+
+            tiles[28] = new Tile();
+            tiles[28].image = ImageIO.read(getClass().getClassLoader().getResourceAsStream("tile/desert_transition.png"));
+
+            tiles[29] = new Tile();
+            tiles[29].image = ImageIO.read(getClass().getClassLoader().getResourceAsStream("tile/desert_entrance.png"));
 
         } catch (IOException e) {
             e.printStackTrace();

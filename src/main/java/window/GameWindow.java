@@ -191,6 +191,7 @@ public class GameWindow extends JPanel implements Window, Runnable {
         mapBgmMap.put(TileManager.STAIRS_UP_TILE_ID, "sound/Over_the_Cresting_Hill.wav");
         mapBgmMap.put(TileManager.FOREST_TRANSITION_ID, "sound/Over_the_Cresting_Hill.wav");
         mapBgmMap.put(STAIRS_DOWN_TILE_ID, "sound/Beneath_the_Wet_Stone.wav");
+        mapBgmMap.put(DESERT_TRANSITION_ID, "sound/scorching_desert_bgm.wav");
         // 事前ロードしておく
         for (String path : mapBgmMap.values()) {
             getSoundmanager().preload(path);
@@ -975,6 +976,40 @@ public class GameWindow extends JPanel implements Window, Runnable {
             assetSetter.setObjAxe();
             assetSetter.setObjChest("chest_25_19", "chest_35_19", 9, MEADOW_TILE_ID);
             assetSetter.setObjPot("pot_25_15", "pot_27_16", 0, MEADOW_TILE_ID);
+            assetSetter.setObjRock();
+            assetSetter.setObjLantern();
+
+            repaint();
+
+        } else if (currentMapIndex == DESERT_TRANSITION_ID) {
+
+            clearSceneState();
+            tileManager.loadMap(5);
+            startMapTransition(5);
+            getPlayer().setWorldX(tileSize * 25);
+            getPlayer().setWorldY(tileSize * 2);
+            getPlayer().setDirection("down");
+
+            repaint();
+
+        } else if (currentMapIndex == DESERT_ENTRANCE_ID) {
+
+            System.out.println("mapId=" + currentMapIndex);
+            clearSceneState();
+            changeBGM(MEADOW_TILE_ID);
+            tileManager.loadMap(MEADOW_TILE_ID);
+            startMapTransition(2);
+            getPlayer().setWorldX(tileSize * 24);
+            getPlayer().setWorldY(tileSize * 47);
+            getPlayer().setDirection("up");
+
+            assetSetter.setNpcOldMan("ev_19f0d3eff03_e5c1", 20, 20);
+            assetSetter.setNpcMalonyChicken("event_ev_19f74d4dd02_4941", 36, 13);
+            assetSetter.setMonster();
+            assetSetter.setInteractiveTile();
+            assetSetter.setObjAxe();
+            assetSetter.setObjPot("pot_25_15", "pot_27_16", 0, MEADOW_TILE_ID);
+            assetSetter.setObjChest("chest_25_19", "chest_35_19", 9, MEADOW_TILE_ID);
             assetSetter.setObjRock();
             assetSetter.setObjLantern();
 
