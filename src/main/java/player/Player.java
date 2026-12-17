@@ -3556,8 +3556,9 @@ public class Player extends Entity {
 
             boolean isGreenGoblin = (target.getType() instanceof GreenGoblinType);
             boolean isCrabGuardian = (target.getType() instanceof CrabGuardianType);
+            boolean isInfernoRock = (target.getType() instanceof InfernoRockType);
 
-            if (isGreenGoblin || isCrabGuardian) {
+            if (isGreenGoblin || isCrabGuardian || isInfernoRock) {
                 int count = this.getGreenForceFragmentCount();
                 boolean obtained = this.hasObtainedFragmentFrom(monster);
                 System.out.println("[BOSS_DROP] this=" + System.identityHashCode(this)

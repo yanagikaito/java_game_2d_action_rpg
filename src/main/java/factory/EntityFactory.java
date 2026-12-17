@@ -3,10 +3,7 @@ package factory;
 import db.MapEvent;
 import entity.*;
 import entity.type.*;
-import monster.MonCrabGuardian;
-import monster.MonGreenGoblin;
-import monster.MonGreenSlime;
-import monster.MonMintSoldier;
+import monster.*;
 import npc.*;
 import object.*;
 import player.Player;
@@ -40,6 +37,7 @@ public class EntityFactory {
             case MintSoldierType mintSoldierType -> new MonMintSoldier(gameWindow);
             case GreenGoblinType greenGoblinType -> new MonGreenGoblin(gameWindow);
             case CrabGuardianType crabGuardianType -> new MonCrabGuardian(gameWindow);
+            case InfernoRockType infernoRockType -> new MonInfernoRock(gameWindow);
             case ChickenType chicken -> new NpcChicken(gameWindow);
 
             case RockType rockType -> new ObjRock(gameWindow);

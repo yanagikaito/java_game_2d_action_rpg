@@ -46,7 +46,7 @@ public class MonCrabGuardian extends Entity {
         setLife(getMaxLife());
         setAttack(10);
         setDefense(2);
-        setExp(15);
+        setExp(0);
 
         int tileSize = FrameApp.getTileSize() * 5;
         getSolidArea().x = 1;

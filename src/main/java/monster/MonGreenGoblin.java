@@ -39,7 +39,7 @@ public class MonGreenGoblin extends Entity {
         setLife(getMaxLife());
         setAttack(10);
         setDefense(0);
-        setExp(10);
+        setExp(0);
 
         int tileSize = FrameApp.getTileSize() * 5;
         getSolidArea().x = 1;

@@ -13,6 +13,7 @@ import game.GameState;
 import map.GameMap;
 import monster.MonCrabGuardian;
 import monster.MonGreenGoblin;
+import monster.MonInfernoRock;
 import npc.NpcOldMan;
 import object.*;
 import org.slf4j.Logger;
@@ -310,6 +311,8 @@ public class GameWindow extends JPanel implements Window, Runnable {
                     tileManager.loadMap(2);
                 } else if (targetMapId == STAIRS_DOWN_TILE_ID) {
                     tileManager.loadMap(4);
+                } else if (targetMapId == DESERT_TRANSITION_ID) {
+                    tileManager.loadMap(5);
                 } else {
                     tileManager.loadMap(MEADOW_TILE_ID);
                 }
@@ -335,6 +338,8 @@ public class GameWindow extends JPanel implements Window, Runnable {
                     } else if (targetMapId == STAIRS_DOWN_TILE_ID) {
                         assetSetter.setObjStoneBlock("push_stone_block_38_1", "push_stone_block_48_10", 0, 4);
                         assetSetter.setBossMonCrabGuardian();
+                    } else if (targetMapId == DESERT_TRANSITION_ID) {
+                        assetSetter.setBossMonInfernoRock();
                     } else {
                         // --- 通常マップ（草原など）用の配置 ---
                         System.out.println("DEBUG retry -> normal map branch");
@@ -687,6 +692,10 @@ public class GameWindow extends JPanel implements Window, Runnable {
                 checkBossRoomTrigger();
             }
 
+            if (currentMapIndex == INFERNO_ROCK_BOSS_TILE && !bossIntroPlayed) {
+                checkBossRoomTrigger();
+            }
+
             System.out.println("currentMapIndex =" + currentMapIndex);
 
             environmentManager.update(deltaSeconds);
@@ -853,6 +862,18 @@ public class GameWindow extends JPanel implements Window, Runnable {
                 }
             }
         }
+
+        // インフェルノロック ボス演出
+        if (!bossIntroPlayed && isInfernoRockTrigger(playerTileX, playerTileY)) {
+            MonInfernoRock infernoRock = findBossInMonsters(MonInfernoRock.class);
+            if (infernoRock != null) {
+                startBossIntro(infernoRock, "sound/Beneath_the_Moss_Covered_Throne.wav");
+                bossIntroPlayed = true;
+                if (ui != null) {
+                    ui.startBossCutscene(infernoRock);
+                }
+            }
+        }
     }
 
     /**
@@ -989,6 +1010,8 @@ public class GameWindow extends JPanel implements Window, Runnable {
             getPlayer().setWorldX(tileSize * 25);
             getPlayer().setWorldY(tileSize * 2);
             getPlayer().setDirection("down");
+
+            assetSetter.setBossMonInfernoRock();
 
             repaint();
 
@@ -1653,6 +1676,13 @@ public class GameWindow extends JPanel implements Window, Runnable {
 
     private boolean isCrabGuardianTrigger(int playerTileX, int playerTileY) {
         return player.getMapId() == CRAB_GUARDIAN_BOSS_TILE && playerTileX == 29 && playerTileY == 15;
+    }
+
+    private boolean isInfernoRockTrigger(int playerTileX, int playerTileY) {
+        System.out.println("mapId=" + player.getMapId()
+                + ", targetMap=" + INFERNO_ROCK_BOSS_TILE
+                + ", x=" + playerTileX + ", y=" + playerTileY);
+        return player.getMapId() == INFERNO_ROCK_BOSS_TILE && playerTileX == 25 && playerTileY == 10;
     }
 
     /**

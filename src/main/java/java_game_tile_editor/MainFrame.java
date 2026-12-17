@@ -333,7 +333,7 @@ public class MainFrame extends JFrame {
 
     private void loadTiles() {
 
-        for (int id = 0; id < 29; id++) {
+        for (int id = 0; id < 30; id++) {
 
             try (InputStream is = getClass().getResourceAsStream("/tile_editor/tiles/" + id + ".png")) {
                 if (is == null) {

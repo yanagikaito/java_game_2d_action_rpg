@@ -35,6 +35,7 @@ public class TileManager {
     public static final int STAIRS_UP_TILE_ID = 13;
     public static final int GREEN_GOBLIN_BOSS_TILE = 23;
     public static final int FOREST_TRANSITION_ID = 24;
+    public static final int INFERNO_ROCK_BOSS_TILE = 26;
     public static final int DESERT_TRANSITION_ID = 28;
     public static final int DESERT_ENTRANCE_ID = 29;
 
@@ -55,7 +56,7 @@ public class TileManager {
 
     public TileManager(GameWindow gameWindow) {
         this.gameWindow = gameWindow;
-        tiles = new Tile[1049];
+        tiles = new Tile[30];
         mapTileNum = new int[FrameApp.getMaxWorldCol()][FrameApp.getMaxWorldRow()];
         loadTileImages();
         loadMap(1);

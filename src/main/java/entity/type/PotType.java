@@ -4,7 +4,7 @@ public record PotType() implements EntityType {
 
     @Override
     public int typeId() {
-        return 24;
+        return 25;
     }
 
     @Override
