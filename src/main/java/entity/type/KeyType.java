@@ -4,7 +4,7 @@ public record KeyType() implements EntityType {
 
     @Override
     public int typeId() {
-        return 27;
+        return 28;
     }
 
     @Override

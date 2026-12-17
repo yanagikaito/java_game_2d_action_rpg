@@ -279,6 +279,16 @@ public class AssetSetter {
         gameWindow.setMonster(monsters);
     }
 
+    public void setBossMonInfernoRock() {
+
+        Entity[] monsters = gameWindow.getMonster();
+        int i = 0;
+
+        monsters[i] = createMonInfernoRock(FrameApp.getTileSize() * 25, FrameApp.getTileSize() * 25);
+
+        gameWindow.setMonster(monsters);
+    }
+
     public void setObjPot(String startEventId, String endEventId, int arrayStartIndex, int currentMapId) {
 
         db.MapModel model = gameWindow.getModel();
@@ -711,6 +721,16 @@ public class AssetSetter {
     private Entity createMonCrabGuardian(int worldX, int worldY) {
 
         Entity monster = entityFactory.create(new CrabGuardianType());
+        if (monster != null) {
+            monster.setWorldX(worldX);
+            monster.setWorldY(worldY);
+        }
+        return monster;
+    }
+
+    private Entity createMonInfernoRock(int worldX, int worldY) {
+
+        Entity monster = entityFactory.create(new InfernoRockType());
         if (monster != null) {
             monster.setWorldX(worldX);
             monster.setWorldY(worldY);

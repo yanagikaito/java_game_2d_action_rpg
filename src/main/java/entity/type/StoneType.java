@@ -4,7 +4,7 @@ public record StoneType() implements EntityType {
 
     @Override
     public int typeId() {
-        return 28;
+        return 29;
     }
 
     @Override

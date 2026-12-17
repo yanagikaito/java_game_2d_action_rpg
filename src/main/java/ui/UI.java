@@ -6,6 +6,7 @@ import entity.type.VertBronzeType;
 import factory.EntityFactory;
 import monster.MonCrabGuardian;
 import monster.MonGreenGoblin;
+import monster.MonInfernoRock;
 import object.ObjGreenForceFragment;
 import popup.PopupManager;
 import entity.Entity;
@@ -299,6 +300,12 @@ public class UI {
                     "【 蒼海の洞窟の番人 】",
                     "クラブガーディアン",
                     new Color(200, 40, 90)
+            );
+        } else if (boss instanceof MonInfernoRock) {
+            return new BossCutsceneInfo(
+                    "【 灼熱の砂漠の覇者 】",
+                    "インフェルノロック",
+                    new Color(255, 90, 20)
             );
         }
 

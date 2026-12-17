@@ -255,34 +255,35 @@ public class LoadManager {
             case 7 -> new MintSoldierType();
             case 8 -> new GreenGoblinType();
             case 9 -> new CrabGuardianType();
-            case 10 -> new ChickenType();
-            case 11 -> new ChestType();
-            case 12 -> new SwordType();
-            case 13 -> new AxeType();
-            case 14 -> new ShieldType();
-            case 15 -> new RedPotionType();
-            case 16 -> new GreenPotionType();
-            case 17 -> new BluePotionType();
-            case 18 -> new BombType();
-            case 19 -> new LanternType();
-            case 20 -> new HeartType();
-            case 21 -> new FireballType();
-            case 22 -> new SwordProjectileType();
-            case 23 -> new PickupOnlyType();
-            case 24 -> new PotType();
-            case 25 -> new RockType();
-            case 26 -> new DoorType();
-            case 27 -> new KeyType();
-            case 28 -> new StoneType();
-            case 29 -> new StoneBlockType();
-            case 30 -> new AuraType();
-            case 31 -> new VertBronzeType();
-            case 32 -> new VertGreenType();
-            case 33 -> new VertBlueType();
-            case 34 -> new VertRedType();
-            case 35 -> new VertSilverType();
-            case 36 -> new VertGoldType();
-            case 37 -> new FragmentType();
+            case 10 -> new InfernoRockType();
+            case 11 -> new ChickenType();
+            case 12 -> new ChestType();
+            case 13 -> new SwordType();
+            case 14 -> new AxeType();
+            case 15 -> new ShieldType();
+            case 16 -> new RedPotionType();
+            case 17 -> new GreenPotionType();
+            case 18 -> new BluePotionType();
+            case 19 -> new BombType();
+            case 20 -> new LanternType();
+            case 21 -> new HeartType();
+            case 22 -> new FireballType();
+            case 23 -> new SwordProjectileType();
+            case 24 -> new PickupOnlyType();
+            case 25 -> new PotType();
+            case 26 -> new RockType();
+            case 27 -> new DoorType();
+            case 28 -> new KeyType();
+            case 29 -> new StoneType();
+            case 30 -> new StoneBlockType();
+            case 31 -> new AuraType();
+            case 32 -> new VertBronzeType();
+            case 33 -> new VertGreenType();
+            case 34 -> new VertBlueType();
+            case 35 -> new VertRedType();
+            case 36 -> new VertSilverType();
+            case 37 -> new VertGoldType();
+            case 38 -> new FragmentType();
             default -> null;
         };
     }
@@ -300,7 +301,7 @@ public class LoadManager {
     private static int determineMaxStackForType(int typeId) {
         // 各消費アイテム
         return switch (typeId) {
-            case 15, 16, 17, 27 -> 99;
+            case 16, 17, 18, 28 -> 99;
             default -> 1;
         };
     }

@@ -1952,7 +1952,8 @@ public abstract class Entity {
         double oneScale = (double) tile / Math.max(1, maxLife);
         int hpBarValue = (int) (oneScale * life);
 
-        if (getType() instanceof GreenGoblinType || getType() instanceof CrabGuardianType) {
+        if (getType() instanceof GreenGoblinType || getType() instanceof CrabGuardianType
+                || getType() instanceof InfernoRockType) {
             int x = screenX + 59;
             int y = screenY - 21;
             g2.setColor(new Color(35, 35, 35));
