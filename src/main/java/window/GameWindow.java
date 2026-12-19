@@ -727,7 +727,8 @@ public class GameWindow extends JPanel implements Window, Runnable {
 
                 // ワールド上に存在すべきでないなら配列から除去
                 if (!e.getAlive()) {
-                    if (e instanceof MonGreenGoblin || e instanceof MonCrabGuardian) {
+                    if (e instanceof MonGreenGoblin || e instanceof MonCrabGuardian
+                            || e instanceof MonInfernoRock) {
                         System.out.println("BOSS! Stopping boss BGM.");
                         getSoundmanager().stopBGM();
                     }
@@ -831,6 +832,9 @@ public class GameWindow extends JPanel implements Window, Runnable {
 
         TileManager tm = getTileManager();
         if (tm == null) return;
+        if (bossIntroPlayed) {
+            setBossIntroPlayed(false);
+        }
 
         int[][] mapTileNum = tm.getMapTileNum();
         if (playerTileX < 0 || playerTileX >= mapTileNum.length ||
@@ -861,6 +865,7 @@ public class GameWindow extends JPanel implements Window, Runnable {
                     ui.startBossCutscene(crab);
                 }
             }
+            return;
         }
 
         // インフェルノロック ボス演出
@@ -1004,6 +1009,7 @@ public class GameWindow extends JPanel implements Window, Runnable {
 
         } else if (currentMapIndex == DESERT_TRANSITION_ID) {
 
+            bossIntroPlayed = false;
             clearSceneState();
             tileManager.loadMap(5);
             startMapTransition(5);
@@ -1679,9 +1685,6 @@ public class GameWindow extends JPanel implements Window, Runnable {
     }
 
     private boolean isInfernoRockTrigger(int playerTileX, int playerTileY) {
-        System.out.println("mapId=" + player.getMapId()
-                + ", targetMap=" + INFERNO_ROCK_BOSS_TILE
-                + ", x=" + playerTileX + ", y=" + playerTileY);
         return player.getMapId() == INFERNO_ROCK_BOSS_TILE && playerTileX == 25 && playerTileY == 10;
     }
 
@@ -1727,5 +1730,13 @@ public class GameWindow extends JPanel implements Window, Runnable {
 
     public EntityFactory getEntityFactory() {
         return entityFactory;
+    }
+
+    public boolean getBossIntroPlayed() {
+        return bossIntroPlayed;
+    }
+
+    public boolean setBossIntroPlayed(boolean bossIntroPlayed) {
+        return this.bossIntroPlayed = bossIntroPlayed;
     }
 }

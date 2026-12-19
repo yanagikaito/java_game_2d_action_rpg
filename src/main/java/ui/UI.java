@@ -1143,7 +1143,7 @@ public class UI {
         int[] drawYList = {
                 tileSize * 6,
                 (int) (tileSize * 6.5),
-                tileSize * 3,
+                (int) (tileSize * 6.5),
                 tileSize * 4,
                 tileSize * 4,
                 tileSize * 5
