@@ -65,7 +65,9 @@ public class ObjRock extends Projectile {
 
     @Override
     protected void loadSprites() {
+
         try {
+
             int ts = FrameApp.getTileSize();
 
             rockSprites = new BufferedImage[DIRS.length][OBJ_ROCK_SPRITE_COUNT];
@@ -73,7 +75,7 @@ public class ObjRock extends Projectile {
 
             for (int i = 0; i < DIRS.length; i++) {
                 for (int j = 0; j < OBJ_ROCK_SPRITE_COUNT; j++) {
-                    // 方向名（例: "down"）の頭文字を大文字（"Down"）に変換する
+                    // 方向名（"down"）の頭文字を大文字（"Down"）に変換する
                     String lower = DIRS[i].toLowerCase();
                     String dirName = lower.substring(0, 1).toUpperCase() + lower.substring(1);
 
