@@ -421,14 +421,13 @@ public abstract class Entity {
         // ゲームオーバー判定
         if (gameWindow.getPlayer().getLife() <= 0) {
             gameWindow.getPlayer().setLife(0);
+            if (gameWindow.getKeyHandler() != null) {
+                gameWindow.getKeyHandler().clearAllKeys();
+            }
             gameWindow.setGameState(GameState.GAME_OVER);
             player.setState(Player.PlayerState.GAME_OVER);
             gameWindow.getUi().showGameOver();
             player.startDeathSequence();
-        }
-
-        if (gameWindow.getKeyHandler() != null) {
-            gameWindow.getKeyHandler().clearAllKeys();
         }
     }
 
