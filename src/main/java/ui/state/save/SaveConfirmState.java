@@ -77,6 +77,7 @@ public class SaveConfirmState implements SaveScreenState {
                         try {
                             // UI#setSaveMeta を事前に実装しておく
                             ctx.ui().setSaveMeta(slot, meta);
+                            ctx.gw().markSaveCompleted(slot);
                             // GameWindow の再描画
                             ctx.gw().repaint();
                         } catch (Throwable t) {

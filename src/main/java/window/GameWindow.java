@@ -101,6 +101,7 @@ public class GameWindow extends JPanel implements Window, Runnable {
     private int frameCounter = 0;
 
     private boolean bossIntroPlayed = false;
+    private boolean unsavedNewGame = false;
 
 
     /**
@@ -141,26 +142,55 @@ public class GameWindow extends JPanel implements Window, Runnable {
      */
 
     public void resetGameWorld() {
-        if (currentMap != null) {
-            currentMap.resetChickensState();
-            currentMap.removeAllChickens();
+
+        clearSceneState();
+
+        if (currentMapIndex == MEADOW_TILE_ID) {
+
+            if (currentMap != null) {
+                currentMap.resetChickensState();
+                currentMap.removeAllChickens();
+            }
+
+            // NPC・モンスター・ギミックの再配置
+            String oldManEventId = resolveOldManEventId();
+            assetSetter.setNpcOldMan(oldManEventId, 20, 20);
+            assetSetter.setNpcMalonyChicken("event_ev_1a13567146a_8251", 36, 13);
+            assetSetter.setMonster();
+            assetSetter.setInteractiveTile();
+
+            // 拾えるアイテム・オブジェクトの再配置
+            assetSetter.setObjAxe();
+            assetSetter.setObjLantern();
+            assetSetter.setObjPot("pot_25_15", "pot_27_16", 0, MEADOW_TILE_ID);
+            assetSetter.setObjChest("chest_25_19", "chest_35_19", 9, MEADOW_TILE_ID);
+            assetSetter.setObjRock();
+
+        } else if (currentMapIndex == GREEN_GOBLIN_BOSS_TILE) {
+
+            bossIntroPlayed = false;
+            clearSceneState();
+            assetSetter.setObjDoor("door_plant_primeval_25_36", "door_plant_primeval_25_36", 0, 3);
+            assetSetter.setObjKey("plant_primeval_key_25_42", "plant_primeval_key_25_42", 1, 3);
+            assetSetter.setObjPot("pot_7_37", "pot_12_42", 2, 3);
+            assetSetter.setObjChest("chest_1_44", "chest_6_44", 24, 3);
+            assetSetter.setBossMonGreenGoblin();
+
+        } else if (currentMapIndex == CRAB_GUARDIAN_BOSS_TILE) {
+
+            bossIntroPlayed = false;
+            clearSceneState();
+            assetSetter.setObjStoneBlock("push_stone_block_38_1", "push_stone_block_48_10", 0, 4);
+            assetSetter.setBossMonCrabGuardian();
+
+        } else if (currentMapIndex == INFERNO_ROCK_BOSS_TILE) {
+
+            bossIntroPlayed = false;
+            clearSceneState();
+            assetSetter.setBossMonInfernoRock();
         }
 
-        // NPC・モンスター・ギミックの再配置
-        String oldManEventId = resolveOldManEventId();
-        assetSetter.setNpcOldMan(oldManEventId, 20, 20);
-        assetSetter.setNpcMalonyChicken("event_ev_1a13567146a_8251", 36, 13);
-        assetSetter.setMonster();
-        assetSetter.setInteractiveTile();
-
-        // 拾えるアイテム・オブジェクトの再配置
-        assetSetter.setObjAxe();
-        assetSetter.setObjLantern();
-        assetSetter.setObjPot("pot_25_15", "pot_27_16", 0, MEADOW_TILE_ID);
-        assetSetter.setObjChest("chest_25_19", "chest_35_19", 9, MEADOW_TILE_ID);
-        assetSetter.setObjRock();
-
-        // 環境・照明のセットアップ
+        // 環境・照明のセットアップ（どのマップでも lighting を null のまま残さない）
         if (environmentManager != null) {
             environmentManager.setUp();
         }
@@ -273,7 +303,19 @@ public class GameWindow extends JPanel implements Window, Runnable {
         }
     }
 
+    // タイトル画面に移行せずそのままセーブした場所から開始できる
     public void retry() {
+
+        if (unsavedNewGame) {
+            System.out.println("DEBUG: retry from unsaved new game -> restartSafely()");
+            restartSafely();
+            if (environmentManager != null) {
+                environmentManager.setUp();
+            }
+            setGameState(GameState.PLAY);
+            getSoundmanager().playBGM("sound/Over_the_Cresting_Hill.wav");
+            return;
+        }
 
         // メニュー選択をスロット番号に変換
         int menuIndex = keyHandler.getCommandNum();
@@ -385,6 +427,100 @@ public class GameWindow extends JPanel implements Window, Runnable {
         System.out.println("Starting a new game");
     }
 
+    public void reloadFromSaveSlot(Player loadedPlayer, int slotNumber) {
+
+        if (loadedPlayer == null) {
+            return;
+        }
+
+        int savedX = loadedPlayer.getWorldX();
+        int savedY = loadedPlayer.getWorldY();
+        String savedDir = loadedPlayer.getDirection();
+        int targetMapId = loadedPlayer.getMapId();
+
+        lastLoadedSlot = slotNumber;
+        if (initialLoadedSlot < 0) {
+            initialLoadedSlot = slotNumber;
+        }
+
+        // 物理マップをロードし直す（retry() と同一）
+        if (targetMapId == FOREST_TILE_ID) {
+            tileManager.loadMap(3);
+        } else if (targetMapId == TileManager.HUT_TILE_ID) {
+            tileManager.loadMap(2);
+        } else if (targetMapId == STAIRS_DOWN_TILE_ID) {
+            tileManager.loadMap(4);
+        } else if (targetMapId == DESERT_TRANSITION_ID) {
+            tileManager.loadMap(5);
+        } else {
+            tileManager.loadMap(MEADOW_TILE_ID);
+        }
+
+        currentMap = new map.GameMap(this);
+
+        // オブジェクト配列クリア＆マップ別再配置
+        Entity[] objs = getObj();
+        if (objs != null) {
+            java.util.Arrays.fill(objs, null);
+        }
+        bossIntroPlayed = false;
+        currentMap.resetChickensState();
+        currentMap.removeAllChickens();
+
+        if (targetMapId == FOREST_TILE_ID) {
+            assetSetter.setObjDoor("door_plant_primeval_25_36", "door_plant_primeval_25_36", 0, 3);
+            assetSetter.setObjKey("plant_primeval_key_25_42", "plant_primeval_key_25_42", 1, 3);
+            assetSetter.setObjPot("pot_7_37", "pot_12_42", 2, 3);
+            assetSetter.setObjChest("chest_1_44", "chest_6_44", 14, 3);
+            assetSetter.setBossMonGreenGoblin();
+        } else if (targetMapId == STAIRS_DOWN_TILE_ID) {
+            assetSetter.setObjStoneBlock("push_stone_block_38_1", "push_stone_block_48_10", 0, 4);
+            assetSetter.setBossMonCrabGuardian();
+        } else if (targetMapId == DESERT_TRANSITION_ID) {
+            assetSetter.setBossMonInfernoRock();
+        } else {
+
+            assetSetter.setObjPot("pot_25_15", "pot_27_16", 0, MEADOW_TILE_ID);
+            assetSetter.setObjChest("chest_25_19", "chest_35_19", 9, MEADOW_TILE_ID);
+            String oldManEventId = resolveOldManEventId();
+            assetSetter.setNpcOldMan(oldManEventId, 20, 20);
+            assetSetter.setNpcMalonyChicken("event_ev_1a13567146a_8251", 36, 13);
+            assetSetter.setMonster();
+            assetSetter.setInteractiveTile();
+            assetSetter.setObjLantern();
+            assetSetter.setObjRock();
+        }
+
+        // プレイヤー・入力・照明の復元（座標は必ず維持）
+        if (getKeyHandler() != null) {
+            getKeyHandler().clearAllKeys();
+            getKeyHandler().setPlayerEnter(false);
+        }
+        setPlayer(loadedPlayer);
+        loadedPlayer.setWorldX(savedX);
+        loadedPlayer.setWorldY(savedY);
+        if (savedDir != null) {
+            loadedPlayer.setDirection(savedDir);
+        }
+        loadedPlayer.setDeathSequenceStarted(false);
+        loadedPlayer.setDead(false);
+        loadedPlayer.setMoving(false);
+        loadedPlayer.setInvincible(false);
+        loadedPlayer.clearObtainedFragmentBossKeys();
+        loadedPlayer.setState(Player.PlayerState.IDLE);
+        if (loadedPlayer.getGameOverAnimator() != null) {
+            loadedPlayer.getGameOverAnimator().stop();
+        }
+
+        if (environmentManager != null) {
+            environmentManager.setUp();
+        }
+
+        setGameState(GameState.PLAY);
+        getSoundmanager().playBGM("sound/Over_the_Cresting_Hill.wav");
+        repaint();
+    }
+
     /**
      * ゲームを安全に再起動。
      *
@@ -429,7 +565,12 @@ public class GameWindow extends JPanel implements Window, Runnable {
      */
 
     public void restart() {
+        unsavedNewGame = true;
         lastLoadedSlot = -1;
+        loadedPlayTimeSeconds = -1L;
+        if (getPlayer() != null) {
+            getPlayer().setPlayTimeSeconds(0L);
+        }
         bossIntroPlayed = false;
         getSoundmanager().playBGM("sound/Over_the_Cresting_Hill.wav");
         getPlayer().clearObtainedFragmentBossKeys();
@@ -1686,6 +1827,12 @@ public class GameWindow extends JPanel implements Window, Runnable {
 
     private boolean isInfernoRockTrigger(int playerTileX, int playerTileY) {
         return player.getMapId() == INFERNO_ROCK_BOSS_TILE && playerTileX == 25 && playerTileY == 10;
+    }
+
+    // ニューゲームからセーブ成功時
+    public void markSaveCompleted(int slotNumber) {
+        this.unsavedNewGame = false;
+        this.lastLoadedSlot = slotNumber;
     }
 
     /**
