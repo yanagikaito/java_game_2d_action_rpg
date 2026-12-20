@@ -135,24 +135,31 @@ public class LoadConfirmState implements LoadScreenState {
 
                         if (finalOk && finalLoaded instanceof Player) {
 
-                            // プレイヤーデータのセット
-                            ctx.gw().setPlayer((Player) finalLoaded);
+                            Player loadedPlayer = (Player) finalLoaded;
+                            int savedX = loadedPlayer.getWorldX();
+                            int savedY = loadedPlayer.getWorldY();
+                            String savedDir = loadedPlayer.getDirection();
 
-                            // ロード成功時にマップ上のオブジェクトやランタンを再配置・復元する
-                            ctx.gw().resetGameWorld();
+                            System.out.println("DEBUG LOAD before restore: map=" + loadedPlayer.getMapId()
+                                    + " pos=(" + savedX + "," + savedY + ")");
 
-                            ctx.gw().setLastLoadedSlot(slot);
-                            if (ctx.gw().getInitialLoadedSlot() < 0) {
-                                ctx.gw().setInitialLoadedSlot(slot);
+                            // ゲームオーバーになってタイトル->スロットのロード開始
+                            ctx.gw().reloadFromSaveSlot(loadedPlayer, slot);
+
+                            // 念のため、復元後の座標・向き・入力フラグを最終確定する
+                            loadedPlayer.setWorldX(savedX);
+                            loadedPlayer.setWorldY(savedY);
+                            if (savedDir != null) {
+                                loadedPlayer.setDirection(savedDir);
                             }
-
                             if (ctx.kh() != null) {
                                 ctx.kh().setPlayerEnter(false);
                             }
-
-                            ctx.gw().setGameState(GameState.PLAY);
-                            ctx.gw().changeBGM(TileManager.MEADOW_TILE_ID);
-                            ctx.gw().repaint();
+                            if (ctx.gw().getEventHandler() != null) {
+                                ctx.gw().getEventHandler().setPreviousEventX(savedX);
+                                ctx.gw().getEventHandler().setPreviousEventY(savedY);
+                                ctx.gw().getEventHandler().setCanTouchEvent(true);
+                            }
                         }
 
                     } else {
