@@ -409,6 +409,9 @@ public class GameWindow extends JPanel implements Window, Runnable {
                 if (player.getGameOverAnimator() != null) {
                     player.getGameOverAnimator().stop();
                 }
+                if (environmentManager != null) {
+                    environmentManager.setUp();
+                }
 
                 getSoundmanager().playBGM("sound/Over_the_Cresting_Hill.wav");
                 return;
@@ -565,24 +568,54 @@ public class GameWindow extends JPanel implements Window, Runnable {
      */
 
     public void restart() {
+
         unsavedNewGame = true;
         lastLoadedSlot = -1;
+        initialLoadedSlot = -1;
         loadedPlayTimeSeconds = -1L;
-        if (getPlayer() != null) {
-            getPlayer().setPlayTimeSeconds(0L);
-        }
         bossIntroPlayed = false;
-        getSoundmanager().playBGM("sound/Over_the_Cresting_Hill.wav");
-        getPlayer().clearObtainedFragmentBossKeys();
-        getPlayer().setDefaultValues();
-        getPlayer().setDefaultPositions();
-        getPlayer().restoreLifeAndMan();
-        getPlayer().setItems();
-        getPlayer().setCoin(500);
+
+        Player player = getPlayer();
+        if (player != null) {
+            player.setPlayTimeSeconds(0L);
+            // 各ボスキー
+            player.clearObtainedFragmentBossKeys();
+            player.setDefaultValues();
+            player.setDefaultPositions();
+            player.restoreLifeAndMan();
+            if (player.getInventory() != null) {
+                player.getInventory().clear();
+            }
+            player.setItems();
+            player.setCoin(500);
+            // グリンフォースのかけらの枚数
+            player.setGreenForceFragmentCount(0);
+            player.setDeathSequenceStarted(false);
+            player.setDead(false);
+            player.setMoving(false);
+            player.setInvincible(false);
+            player.setState(Player.PlayerState.IDLE);
+            if (player.getGameOverAnimator() != null) {
+                player.getGameOverAnimator().stop();
+            }
+        }
+
+        if (getKeyHandler() != null) {
+            getKeyHandler().clearAllKeys();
+            getKeyHandler().setPlayerEnter(false);
+        }
+
+        // 既存エンティティ・オブジェクト配列をフラッシュ
+        Entity[] objs = getObj();
+        if (objs != null) {
+            java.util.Arrays.fill(objs, null);
+        }
 
         // ニューゲームは常に開始マップ（MEADOW_TILE_ID）からスタート
         int startMapId = MEADOW_TILE_ID;
-        getPlayer().setMapId(startMapId);
+        if (player != null) {
+            player.setMapId(startMapId);
+        }
 
         tileManager.loadMap(startMapId);
         getSoundmanager().playBGM("sound/Over_the_Cresting_Hill.wav");
@@ -592,7 +625,7 @@ public class GameWindow extends JPanel implements Window, Runnable {
             currentMap.resetChickensState();
             currentMap.removeAllChickens();
 
-            // --- 開始マップ（MEADOW_TILE_ID）用の配置のみを行う ---
+            // 開始マップ（MEADOW_TILE_ID）用の配置のみ
             assetSetter.setObjPot("pot_25_15", "pot_27_16", 0, MEADOW_TILE_ID);
             assetSetter.setObjChest("chest_25_19", "chest_35_19", 9, MEADOW_TILE_ID);
             String oldManEventId = resolveOldManEventId();
@@ -602,6 +635,10 @@ public class GameWindow extends JPanel implements Window, Runnable {
             assetSetter.setInteractiveTile();
             assetSetter.setObjLantern();
             assetSetter.setObjRock();
+        }
+
+        if (environmentManager != null) {
+            environmentManager.setUp();
         }
 
         // ニューゲーム時にも既存の各スロット（0〜2）のメタデータをUIに読み込ませる
