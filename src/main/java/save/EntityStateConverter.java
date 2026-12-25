@@ -12,6 +12,7 @@ public class EntityStateConverter {
 
     private static final int FLAG_GREEN_GOBLIN = 1;
     private static final int FLAG_CRAB_GUARDIAN = 2;
+    private static final int FLAG_INFERNO_ROCK = 4;
 
     public static SaveData toSaveData(int slot, Entity entity, LocalDateTime savedAt) {
         List<ItemSaveData> inventoryData = new ArrayList<>();
@@ -43,6 +44,7 @@ public class EntityStateConverter {
         }
 
         int obtainedBossKeysFlags = toObtainedBossKeysFlags(entity);
+        System.out.println("obtainedBossKeysFlags =" + obtainedBossKeysFlags);
 
         return new SaveData(
                 slot,
@@ -65,12 +67,16 @@ public class EntityStateConverter {
             return 0;
         }
 
+        // 各ボスのかけらを持っているかを確認する
         int flags = 0;
         if (keys.contains("entity.type.GreenGoblinType")) {
             flags |= FLAG_GREEN_GOBLIN;
         }
         if (keys.contains("entity.type.CrabGuardianType")) {
             flags |= FLAG_CRAB_GUARDIAN;
+        }
+        if (keys.contains("entity.type.InfernoRockType")) {
+            flags |= FLAG_INFERNO_ROCK;
         }
         return flags;
     }
