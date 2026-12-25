@@ -4742,22 +4742,26 @@ public class Player extends Entity {
         if (monster.getType() instanceof CrabGuardianType) {
             return CrabGuardianType.class.getTypeName();
         }
-        return monster.getType().getClass().getName();
+        if (monster.getType() instanceof InfernoRockType) {
+            return InfernoRockType.class.getTypeName();
+        }
+        return null;
     }
 
     public boolean hasObtainedFragmentFrom(Entity monster) {
         String key = resolveBossFragmentKey(monster);
-        return key != null && obtainedFragmentBossKeys.contains(key);
+        return key != null && getObtainedFragmentBossKeys().contains(key);
     }
 
     public void markFragmentObtainedFrom(Entity monster) {
-        System.out.println("[MARK_DROP] this=" + System.identityHashCode(this)
-                + ", key=" + resolveBossFragmentKey(monster)
-                + ", size=" + obtainedFragmentBossKeys.size());
         String key = resolveBossFragmentKey(monster);
+        Set<String> keys = getObtainedFragmentBossKeys();
+        System.out.println("[MARK_DROP] this=" + System.identityHashCode(this)
+                + ", key=" + key
+                + ", size=" + keys.size());
         if (key != null) {
-            obtainedFragmentBossKeys.add(key);
-            System.out.println("[MARK_AFTER] size=" + obtainedFragmentBossKeys.size());
+            keys.add(key);
+            System.out.println("[MARK_AFTER] size=" + keys.size());
         }
     }
 
@@ -4770,12 +4774,12 @@ public class Player extends Entity {
 
     public void addObtainedFragmentBossKey(String key) {
         if (key != null && !key.isBlank()) {
-            obtainedFragmentBossKeys.add(key);
+            getObtainedFragmentBossKeys().add(key);
         }
     }
 
     public void clearObtainedFragmentBossKeys() {
-        obtainedFragmentBossKeys.clear();
+        getObtainedFragmentBossKeys().clear();
     }
 
     public boolean isBlockingLeft() {

@@ -403,7 +403,6 @@ public class GameWindow extends JPanel implements Window, Runnable {
                 player.setDead(false);
                 player.setMoving(false);
                 player.setInvincible(false);
-                player.clearObtainedFragmentBossKeys();
                 player.setState(Player.PlayerState.IDLE);
 
                 if (player.getGameOverAnimator() != null) {
@@ -509,7 +508,6 @@ public class GameWindow extends JPanel implements Window, Runnable {
         loadedPlayer.setDead(false);
         loadedPlayer.setMoving(false);
         loadedPlayer.setInvincible(false);
-        loadedPlayer.clearObtainedFragmentBossKeys();
         loadedPlayer.setState(Player.PlayerState.IDLE);
         if (loadedPlayer.getGameOverAnimator() != null) {
             loadedPlayer.getGameOverAnimator().stop();
@@ -1403,9 +1401,14 @@ public class GameWindow extends JPanel implements Window, Runnable {
             }
         }
 
+        // 各リストを描画前にスナップショット（コピー）してから回す
+        List<Entity> projectileSnapshot = new ArrayList<>(projectileList);
+
         List<Entity> entityList = new ArrayList<>();
 
-        entityList.add(player);
+        if (player != null) {
+            entityList.add(player);
+        }
 
         for (Entity entity : npc) {
             if (entity != null) {
@@ -1417,7 +1420,7 @@ public class GameWindow extends JPanel implements Window, Runnable {
                 entityList.add(entity);
             }
         }
-        for (Entity proList : projectileList) {
+        for (Entity proList : projectileSnapshot) {
             if (proList != null && proList.getAlive()) {
                 entityList.add(proList);
             }

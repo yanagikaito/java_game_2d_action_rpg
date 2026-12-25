@@ -15,6 +15,7 @@ public class LoadManager {
 
     private static final int FLAG_GREEN_GOBLIN = 1;
     private static final int FLAG_CRAB_GUARDIAN = 2;
+    private static final int FLAG_INFERNO_ROCK = 4;
 
     public static Entity loadPlayer(int slotNumber, GameWindow gameWindow) {
 
@@ -295,6 +296,9 @@ public class LoadManager {
         }
         if ((flags & FLAG_CRAB_GUARDIAN) != 0) {
             player.addObtainedFragmentBossKey("entity.type.CrabGuardianType");
+        }
+        if ((flags & FLAG_INFERNO_ROCK) != 0) {
+            player.addObtainedFragmentBossKey("entity.type.InfernoRockType");
         }
     }
 
