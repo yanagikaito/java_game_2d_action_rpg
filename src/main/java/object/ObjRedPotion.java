@@ -3,6 +3,7 @@ package object;
 import entity.Entity;
 import entity.type.RedPotionType;
 import frame.FrameApp;
+import game.LanguageManager;
 import window.GameWindow;
 
 import javax.imageio.ImageIO;
@@ -13,14 +14,16 @@ import java.io.IOException;
 public class ObjRedPotion extends Entity {
 
     private GameWindow gameWindow;
+    private LanguageManager languageManager;
     private int healAmount = 2;
 
     public ObjRedPotion(GameWindow gameWindow) {
         super(gameWindow);
         this.gameWindow = gameWindow;
+        this.languageManager = gameWindow.getLanguageManager();
         setType(new RedPotionType());
-        setName("レッドポーション");
-        setDescription("[" + getName() + "]\n 体力を2回復する");
+        setName(languageManager.tr("item.red_potion"));
+        setDescription("[" + getName() + "]\n" + languageManager.tr("item.red_potion.desc"));
         setPrice(10);
         setMaxStack(99);
         setAmount(1);

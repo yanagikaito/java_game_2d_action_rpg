@@ -58,13 +58,26 @@ public class MapModel {
                     if (raw != null) {
                         json = new String(raw, StandardCharsets.UTF_8);
                     } else {
-                        json = rs.getString("json"); // フォールバック
+                        json = rs.getString("json");
                     }
+
+                    /**
+                     * JSON 文字列から {@link MapEvent} を復元し、DB カラム優先で初期化した {@code ev} に
+                     * 会話データ（日本語・英語）およびメタ情報を反映。
+                     *
+                     * <p>パースに失敗した場合はエラーログを標準エラー出力へ記録し、
+                     * 既存の {@code ev} の状態（カラム値や未設定フィールド）を維持したまま処理を継続。</p>
+                     *
+                     * @param json {@code map_event.json} 列から取得した UTF-8 の JSON 文字列（{@code null} または空白可）
+                     * @param om   不明プロパティを無視するよう構成済みの Jackson {@link ObjectMapper}
+                     * @param ev   DB カラム（{@code id}、{@code map_id}、座標、名前、トリガー等）を反映済みの対象イベント
+                     */
 
                     if (json != null && !json.isBlank()) {
                         try {
                             MapEvent parsed = om.readValue(json, MapEvent.class);
                             if (parsed.getDialogues() != null) ev.setDialogues(parsed.getDialogues());
+                            if (parsed.getDialoguesEn() != null) ev.setDialoguesEn(parsed.getDialoguesEn());
                             if (parsed.getMeta() != null) ev.setMeta(parsed.getMeta());
                             // 必要なら他フィールドもコピー
                         } catch (Exception ex) {
@@ -72,7 +85,7 @@ public class MapModel {
                         }
                     }
 
-                    // ★ 【ここに追加】JSONのパースが完了した後に、確実に mapId を合わせる
+                    // JSONのパースが完了した後に、確実に mapId を合わせる
                     ev.setMapId(mapId);
 
                     // 両方のコレクションに格納して内部整合性を保つ

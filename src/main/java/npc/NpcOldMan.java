@@ -5,6 +5,7 @@ import entity.Entity;
 import entity.type.NpcOldManType;
 import frame.FrameApp;
 import game.GameState;
+import game.Language;
 import window.GameWindow;
 
 import javax.imageio.ImageIO;
@@ -34,6 +35,8 @@ public class NpcOldMan extends Entity {
     private String eventId;
     private boolean caveEventApplied = false;
     private String lastAppliedOldManEventId = null;
+    private db.MapEvent lastAppliedEvent = null;
+    private Language lastAppliedLanguage = null;
 
     public NpcOldMan(GameWindow gameWindow, db.MapEvent ev) {
         super(gameWindow);
@@ -68,13 +71,22 @@ public class NpcOldMan extends Entity {
 
     public void applyMapEvent(db.MapEvent ev) {
 
+
         if (ev == null) return;
 
         if (ev.getId() != null) this.eventId = ev.getId();
         this.setName(ev.getName());
         this.setTrigger(ev.getTrigger());
+        this.lastAppliedEvent = ev;
 
-        java.util.List<String> dlg = ev.getDialogues();
+        game.Language lang = (getGameWindow() != null) ? getGameWindow().getLanguage() : game.Language.JA;
+        this.lastAppliedLanguage = lang;
+        System.out.println("[NpcOldMan] id=" + ev.getId()
+                + ", lang=" + lang
+                + ", ja=" + (ev.getDialogues() == null ? 0 : ev.getDialogues().size())
+                + ", en=" + (ev.getDialoguesEn() == null ? 0 : ev.getDialoguesEn().size()));
+
+        java.util.List<String> dlg = selectDialoguesForLanguage(ev, lang);
         if (dlg == null || dlg.isEmpty()) {
             setDialogueArray(new String[0]);
         } else {
@@ -90,6 +102,25 @@ public class NpcOldMan extends Entity {
 
         // 新しいダイアログが適用されたら、インデックスを確実に 0 に初期化する
         setDialogueIndex(0);
+    }
+
+    private java.util.List<String> selectDialoguesForLanguage(db.MapEvent ev, game.Language lang) {
+        if (lang == game.Language.EN) {
+            java.util.List<String> en = ev.getDialoguesEn();
+            if (en != null && hasNonBlankLine(en)) {
+                return en;
+            }
+        }
+        return ev.getDialogues();
+    }
+
+    private boolean hasNonBlankLine(java.util.List<String> list) {
+        for (String text : list) {
+            if (text != null && !text.trim().isEmpty()) {
+                return true;
+            }
+        }
+        return false;
     }
 
     @Override
@@ -207,6 +238,7 @@ public class NpcOldMan extends Entity {
     public void speak() {
 
         updateEventByProgress();
+        syncDialogueLanguage();
 
         String[] dialogues = getDialogue();
         int dialogueIndex = getDialogueIndex();
@@ -234,7 +266,26 @@ public class NpcOldMan extends Entity {
         }
     }
 
+    private void syncDialogueLanguage() {
+        if (getGameWindow() == null || lastAppliedEvent == null) return;
+        System.out.println("lastAppliedEvent =" + lastAppliedEvent);
+
+        game.Language currentLang = getGameWindow().getLanguage();
+        if (currentLang != lastAppliedLanguage) {
+            // 最新の MapEvent がモデルにあれば取り直す（任意・安全策）
+            db.MapModel model = getGameWindow().getModel();
+            if (model != null && this.eventId != null) {
+                db.MapEvent latest = model.getEventById(this.eventId);
+                if (latest != null) {
+                    lastAppliedEvent = latest;
+                }
+            }
+            applyMapEvent(lastAppliedEvent);
+        }
+    }
+
     private void updateEventByProgress() {
+
 
         if (getGameWindow() == null || getGameWindow().getPlayer() == null) return;
 
@@ -263,6 +314,10 @@ public class NpcOldMan extends Entity {
                 this.applyMapEvent(nextEv);
                 lastAppliedOldManEventId = targetId;
             }
+            System.out.println("[NpcOldMan] progress=" + fragmentCount
+                    + ", targetId=" + targetId
+                    + ", found=" + (nextEv != null)
+                    + ", en=" + (nextEv != null && nextEv.getDialoguesEn() != null ? nextEv.getDialoguesEn().size() : 0));
         }
     }
 

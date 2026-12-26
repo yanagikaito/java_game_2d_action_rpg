@@ -3,6 +3,7 @@ package object;
 import entity.type.BluePotionType;
 import entity.Entity;
 import frame.FrameApp;
+import game.LanguageManager;
 import window.GameWindow;
 
 import javax.imageio.ImageIO;
@@ -13,14 +14,16 @@ import java.io.IOException;
 public class ObjBluePotion extends Entity {
 
     private GameWindow gameWindow;
+    private LanguageManager languageManager;
     private int healAmount = 100;
 
     public ObjBluePotion(GameWindow gameWindow) {
         super(gameWindow);
         this.gameWindow = gameWindow;
+        this.languageManager = gameWindow.getLanguageManager();
         setType(new BluePotionType());
-        setName("ブルーポーション");
-        setDescription("[" + getName() + "]\n 魔力を全回復する。");
+        setName(languageManager.tr("item.blue_potion"));
+        setDescription("[" + getName() + "]\n" + languageManager.tr("item.blue_potion.desc"));
         setPrice(100);
         setMaxStack(99);
         setAmount(1);

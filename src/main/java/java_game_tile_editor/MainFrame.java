@@ -392,48 +392,70 @@ public class MainFrame extends JFrame {
         triggerBox.setSelectedItem(ev.getTrigger() == null ? "interact" : ev.getTrigger());
         form.add(triggerBox, c);
 
-        // --- Dialogues list ---
+        // --- Dialogues list (JA / EN タブ) ---
         c.gridx = 0;
         c.gridy++;
         c.gridwidth = 2;
         form.add(new JLabel("Dialogues (lines):"), c);
 
-        DefaultListModel<String> listModel = new DefaultListModel<>();
+        DefaultListModel<String> listModelJa = new DefaultListModel<>();
         if (ev.getDialogues() != null) {
-            ev.getDialogues().forEach(listModel::addElement);
+            ev.getDialogues().forEach(listModelJa::addElement);
         }
-        JList<String> dlgList = new JList<>(listModel);
-        dlgList.setVisibleRowCount(6);
-        JScrollPane dlgScroll = new JScrollPane(dlgList);
+        JList<String> dlgListJa = new JList<>(listModelJa);
+        dlgListJa.setVisibleRowCount(6);
+
+        DefaultListModel<String> listModelEn = new DefaultListModel<>();
+        if (ev.getDialoguesEn() != null) {
+            ev.getDialoguesEn().forEach(listModelEn::addElement);
+        }
+        JList<String> dlgListEn = new JList<>(listModelEn);
+        dlgListEn.setVisibleRowCount(6);
+
+        JTabbedPane dlgTabs = new JTabbedPane();
+        dlgTabs.addTab("JA (日本語)", new JScrollPane(dlgListJa));
+        dlgTabs.addTab("EN (English)", new JScrollPane(dlgListEn));
+
         c.gridy++;
         c.weightx = 1.0;
         c.weighty = 1.0;
         c.fill = GridBagConstraints.BOTH;
-        form.add(dlgScroll, c);
+        form.add(dlgTabs, c);
         c.weighty = 0;
         c.fill = GridBagConstraints.HORIZONTAL;
 
-        // add/remove buttons
+        // Add / Edit / Remove ボタン（今開いているタブに対して操作する）
         JPanel btnRow = new JPanel(new FlowLayout(FlowLayout.LEFT, 4, 0));
+
         JButton addLine = new JButton("Add line");
         addLine.addActionListener(a -> {
+            DefaultListModel<String> target = (dlgTabs.getSelectedIndex() == 1) ? listModelEn : listModelJa;
             String line = JOptionPane.showInputDialog(MainFrame.this, "New dialogue line:");
-            if (line != null && !line.isEmpty()) listModel.addElement(line);
+            if (line != null && !line.isEmpty()) target.addElement(line);
         });
+
         JButton editLine = new JButton("Edit selected");
         editLine.addActionListener(a -> {
-            int idx = dlgList.getSelectedIndex();
+            boolean isEn = (dlgTabs.getSelectedIndex() == 1);
+            JList<String> targetList = isEn ? dlgListEn : dlgListJa;
+            DefaultListModel<String> targetModel = isEn ? listModelEn : listModelJa;
+            int idx = targetList.getSelectedIndex();
             if (idx >= 0) {
-                String cur = listModel.get(idx);
+                String cur = targetModel.get(idx);
                 String line = JOptionPane.showInputDialog(MainFrame.this, "Edit dialogue line:", cur);
-                if (line != null) listModel.set(idx, line);
+                if (line != null) targetModel.set(idx, line);
             }
         });
+
         JButton removeLine = new JButton("Remove selected");
         removeLine.addActionListener(a -> {
-            int idx = dlgList.getSelectedIndex();
-            if (idx >= 0) listModel.remove(idx);
+            boolean isEn = (dlgTabs.getSelectedIndex() == 1);
+            JList<String> targetList = isEn ? dlgListEn : dlgListJa;
+            DefaultListModel<String> targetModel = isEn ? listModelEn : listModelJa;
+            int idx = targetList.getSelectedIndex();
+            if (idx >= 0) targetModel.remove(idx);
         });
+
         btnRow.add(addLine);
         btnRow.add(editLine);
         btnRow.add(removeLine);
@@ -474,10 +496,15 @@ public class MainFrame extends JFrame {
             ev.setName(nameField.getText());
             ev.setTrigger((String) triggerBox.getSelectedItem());
 
-            // dialogues を List にしてセット
-            java.util.List<String> newDialogues = new java.util.ArrayList<>();
-            for (int i = 0; i < listModel.size(); i++) newDialogues.add(listModel.get(i));
-            ev.setDialogues(newDialogues);
+            // 日本語セリフを保存
+            List<String> newDialoguesJa = new ArrayList<>();
+            for (int i = 0; i < listModelJa.size(); i++) newDialoguesJa.add(listModelJa.get(i));
+            ev.setDialogues(newDialoguesJa);
+
+            // 英語セリフを保存
+            List<String> newDialoguesEn = new ArrayList<>();
+            for (int i = 0; i < listModelEn.size(); i++) newDialoguesEn.add(listModelEn.get(i));
+            ev.setDialoguesEn(newDialoguesEn);
 
             ev.setQuestOffered(offerBox.isSelected());
             ev.setQuestAccepted(acceptedBox.isSelected());

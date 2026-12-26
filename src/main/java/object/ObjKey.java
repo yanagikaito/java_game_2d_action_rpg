@@ -3,6 +3,7 @@ package object;
 import entity.Entity;
 import entity.type.KeyType;
 import frame.FrameApp;
+import game.LanguageManager;
 import window.GameWindow;
 
 import javax.imageio.ImageIO;
@@ -13,6 +14,7 @@ import java.io.IOException;
 public class ObjKey extends Entity {
 
     private GameWindow gameWindow;
+    private LanguageManager languageManager;
     private static final int SPRITE_COUNT = 32;
     private BufferedImage[] animationFrames = new BufferedImage[SPRITE_COUNT];
     private int spriteCounter = 0;
@@ -21,10 +23,10 @@ public class ObjKey extends Entity {
     public ObjKey(GameWindow gameWindow) {
         super(gameWindow);
         this.gameWindow = gameWindow;
-
+        this.languageManager = gameWindow.getLanguageManager();
         setType(new KeyType());
-        setName("始原の森の鍵");
-        setDescription("[" + getName() + "]\n ドアを開ける鍵");
+        setName(languageManager.tr("item.primordial_forest_key"));
+        setDescription("[" + getName() + "]\n" + languageManager.tr("item.primordial_forest_key.desc"));
 
         loadAnimationImages();
     }

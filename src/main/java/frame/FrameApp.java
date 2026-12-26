@@ -4,7 +4,7 @@ package frame;
 public class FrameApp {
 
     private static final int maxScreenRow = 16;
-    private static final int maxScreenCol = 12;
+    private static final int maxScreenCol = 13;
     private static final int tileSize = createSize();
     private static final int screenWidth = tileSize * maxScreenRow;
     private static final int screenHeight = tileSize * maxScreenCol;
