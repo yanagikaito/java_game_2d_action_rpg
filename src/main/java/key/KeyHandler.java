@@ -2,6 +2,7 @@ package key;
 
 import entity.Entity;
 import game.GameState;
+import game.Language;
 import npc.NpcInnkeeper;
 import npc.NpcMalonyChicken;
 import npc.NpcMerChant;
@@ -294,13 +295,13 @@ public class KeyHandler implements KeyListener {
                 case KeyEvent.VK_W -> {
                     setCommandNum(getCommandNum() - 1);
                     if (getCommandNum() < 0) {
-                        setCommandNum(2);
+                        setCommandNum(3);
                     }
                     gameWindow.getSoundmanager().cursorWAV("sound/cursor-sound.wav");
                 }
                 case KeyEvent.VK_S -> {
                     setCommandNum(getCommandNum() + 1);
-                    if (getCommandNum() > 2) {
+                    if (getCommandNum() > 3) {
                         setCommandNum(0);
                     }
                     gameWindow.getSoundmanager().cursorWAV("sound/cursor-sound.wav");
@@ -315,7 +316,45 @@ public class KeyHandler implements KeyListener {
                         gameWindow.setGameState(GameState.PLAY);
                         gameWindow.restart();
                     } else if (selected == 2) {
+                        gameWindow.setGameState(GameState.OPTION);
+                        setCommandNum(0);
+                        clearAllKeys();
+                    } else if (selected == 3) {
                         System.exit(0);
+                    }
+                    gameWindow.getSoundmanager().cursorWAV("sound/cursor-sound.wav");
+                }
+            }
+        }
+
+        if (gameWindow.getGameState() == GameState.OPTION) {
+
+            switch (code) {
+                case KeyEvent.VK_W -> {
+                    setCommandNum(getCommandNum() - 1);
+                    if (getCommandNum() < 0) {
+                        setCommandNum(2);
+                    }
+                    gameWindow.getSoundmanager().cursorWAV("sound/cursor-sound.wav");
+                }
+                case KeyEvent.VK_S -> {
+                    setCommandNum(getCommandNum() + 1);
+                    if (getCommandNum() > 2) {
+                        setCommandNum(0);
+                    }
+                    gameWindow.getSoundmanager().cursorWAV("sound/cursor-sound.wav");
+                }
+                case KeyEvent.VK_ENTER -> {
+                    int selected = getCommandNum();
+                    if (selected == 0) {
+                        gameWindow.setLanguage(Language.JA);
+                        clearAllKeys();
+                    } else if (selected == 1) {
+                        gameWindow.setLanguage(Language.EN);
+                    } else if (selected == 2) {
+                        gameWindow.setGameState(GameState.TITLE);
+                        setCommandNum(2);
+                        clearAllKeys();
                     }
                     gameWindow.getSoundmanager().cursorWAV("sound/cursor-sound.wav");
                 }

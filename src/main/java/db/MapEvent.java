@@ -1,10 +1,13 @@
 package db;
 
+import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
+
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
+@JsonIgnoreProperties(ignoreUnknown = true)
 public class MapEvent {
     private String id;
     private int x;
@@ -15,6 +18,7 @@ public class MapEvent {
 
     // 追加フィールド
     private List<String> dialogues;
+    private List<String> dialoguesEn;
     private boolean questOffered;
     private boolean questAccepted;
     private boolean questCompleted;
@@ -23,6 +27,7 @@ public class MapEvent {
     // 引数なしコンストラクタ（Jackson 等のために残す）
     public MapEvent() {
         this.dialogues = new ArrayList<>();
+        this.dialoguesEn = new ArrayList<>();
         this.meta = new HashMap<>();
     }
 
@@ -34,14 +39,13 @@ public class MapEvent {
         this.y = y;
     }
 
-    // フルコンストラクタ（必要なら）
+    // フルコンストラクタ
     public MapEvent(String id, int x, int y, String name, String trigger) {
         this(id, x, y);
         this.name = name;
         this.trigger = trigger;
     }
 
-    // --- getters / setters ---
     public String getId() {
         return id;
     }
@@ -89,6 +93,14 @@ public class MapEvent {
 
     public void setDialogues(List<String> dialogues) {
         this.dialogues = (dialogues == null) ? new ArrayList<>() : dialogues;
+    }
+
+    public List<String> getDialoguesEn() {
+        return dialoguesEn;
+    }
+
+    public void setDialoguesEn(List<String> dialoguesEn) {
+        this.dialoguesEn = (dialoguesEn != null) ? dialoguesEn : new ArrayList<>();
     }
 
     public boolean isQuestOffered() {

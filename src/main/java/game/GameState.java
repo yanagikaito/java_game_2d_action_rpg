@@ -12,5 +12,6 @@ public enum GameState {
     TRADE,
     SAVE,
     SLEEP,
-    BOSS_CUTSCENE;
+    BOSS_CUTSCENE,
+    OPTION;
 }

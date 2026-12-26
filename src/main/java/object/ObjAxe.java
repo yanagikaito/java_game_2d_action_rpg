@@ -3,6 +3,7 @@ package object;
 import entity.type.AxeType;
 import entity.Entity;
 import frame.FrameApp;
+import game.LanguageManager;
 import window.GameWindow;
 
 import javax.imageio.ImageIO;
@@ -13,18 +14,19 @@ import java.io.IOException;
 public class ObjAxe extends Entity {
 
     private GameWindow gameWindow;
+    private LanguageManager languageManager;
 
     public ObjAxe(GameWindow gameWindow) {
         super(gameWindow);
         this.gameWindow = gameWindow;
-
+        this.languageManager = gameWindow.getLanguageManager();
         setType(new AxeType());
-        setName("木の斧");
+        setName(languageManager.tr("item.wood_axe"));
         setAttackValue(2);
         setKnockBackPower(2);
         getAttackArea().width = 25;
         getAttackArea().height = 25;
-        setDescription("[" + getName() + "]\n木を切ることができる");
+        setDescription("[" + getName() + "]\n" + languageManager.tr("item.wood_axe.desc"));
         try {
 
             BufferedImage raw = ImageIO.read(getClass().getClassLoader().getResourceAsStream("object/axe.gif"));

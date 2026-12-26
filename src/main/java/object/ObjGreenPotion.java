@@ -3,6 +3,7 @@ package object;
 import entity.Entity;
 import entity.type.GreenPotionType;
 import frame.FrameApp;
+import game.LanguageManager;
 import window.GameWindow;
 
 import javax.imageio.ImageIO;
@@ -13,14 +14,16 @@ import java.io.IOException;
 public class ObjGreenPotion extends Entity {
 
     private GameWindow gameWindow;
+    private LanguageManager languageManager;
     private int healAmount = 20;
 
     public ObjGreenPotion(GameWindow gameWindow) {
         super(gameWindow);
         this.gameWindow = gameWindow;
+        this.languageManager = gameWindow.getLanguageManager();
         setType(new GreenPotionType());
-        setName("グリーンポーション");
-        setDescription("[" + getName() + "]\n 魔力を20回復する");
+        setName(languageManager.tr("item.green_potion"));
+        setDescription("[" + getName() + "]\n" + languageManager.tr("item.green_potion.desc"));
         setPrice(10);
         setMaxStack(99);
         setAmount(1);

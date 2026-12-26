@@ -10,6 +10,8 @@ import event.EventHandler;
 import factory.EntityFactory;
 import frame.FrameApp;
 import game.GameState;
+import game.Language;
+import game.LanguageManager;
 import map.GameMap;
 import monster.MonCrabGuardian;
 import monster.MonGreenGoblin;
@@ -59,6 +61,9 @@ public class GameWindow extends JPanel implements Window, Runnable {
     private volatile boolean running = false;
     private Thread gameThread;
     private static final Logger logger = LoggerFactory.getLogger(GameWindow.class);
+    private GameState gameState = GameState.TITLE;
+    private Language currentLanguage = Language.JA;
+    private LanguageManager languageManager = new LanguageManager(this);
     private EntityFactory entityFactory = new EntityFactory(this);
     private final AtomicBoolean repaintPending = new AtomicBoolean(false);
     private KeyHandler keyHandler = new KeyHandler(this);
@@ -82,7 +87,6 @@ public class GameWindow extends JPanel implements Window, Runnable {
     private ArrayList<Entity> particleList = new ArrayList<>();
     public ArrayList<Entity> itemList = new ArrayList<>();
     private static GameWindow instance;
-    private GameState gameState = GameState.TITLE;
     private boolean onTransition = false;
     private boolean fadingOut = true;
     private float alpha = 0f;
@@ -1247,7 +1251,8 @@ public class GameWindow extends JPanel implements Window, Runnable {
         int viewX = player.getWorldX() - player.getScreenX();
         int viewY = player.getWorldY() - player.getScreenY();
 
-        if (gameState == GameState.TITLE || gameState == GameState.LOAD) {
+        if (gameState == GameState.TITLE || gameState == GameState.LOAD
+                || gameState == GameState.OPTION) {
             getUi().draw(g2);
         } else {
 
@@ -1493,6 +1498,16 @@ public class GameWindow extends JPanel implements Window, Runnable {
             if (soundManager != null) {
                 soundManager.stopBGM();
             }
+        }
+    }
+
+    public synchronized Language getLanguage() {
+        return currentLanguage;
+    }
+
+    public synchronized void setLanguage(Language lang) {
+        if (lang != null) {
+            currentLanguage = lang;
         }
     }
 
@@ -1895,22 +1910,6 @@ public class GameWindow extends JPanel implements Window, Runnable {
         return frameCounter;
     }
 
-    public int getInitialLoadedSlot() {
-        return initialLoadedSlot;
-    }
-
-    public void setInitialLoadedSlot(int initialLoadedSlot) {
-        this.initialLoadedSlot = initialLoadedSlot;
-    }
-
-    public int getLastLoadedSlot() {
-        return lastLoadedSlot;
-    }
-
-    public void setLastLoadedSlot(int lastLoadedSlot) {
-        this.lastLoadedSlot = lastLoadedSlot;
-    }
-
     public int getCurrentMapIndex() {
         return currentMapIndex;
     }
@@ -1919,8 +1918,8 @@ public class GameWindow extends JPanel implements Window, Runnable {
         return entityFactory;
     }
 
-    public boolean getBossIntroPlayed() {
-        return bossIntroPlayed;
+    public LanguageManager getLanguageManager() {
+        return languageManager;
     }
 
     public boolean setBossIntroPlayed(boolean bossIntroPlayed) {
