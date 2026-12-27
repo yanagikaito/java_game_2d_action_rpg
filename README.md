@@ -25,6 +25,23 @@ Swing でインターフェースを作成し、Java のデザインパターン
 
 ---
 
+## 🎮 操作方法
+
+| 操作 | キー |
+| :--- | :--- |
+| 移動 | `W` `A` `S` `D` / 方向キー |
+| 掴んで・投げる| `G` |
+| ファイアボール発射 | `F` |
+| 爆弾 | `B` |
+| 決定・調べる・攻撃・話す | `Enter` |
+| 戻る・キャンセル | `Esc` |
+| オプション・言語切替（JA/EN） | タイトル画面 → オプション |
+
+### ショップ・取引
+- **買う:** アイテムを選択して `Enter`
+- **売る:** 装備していないアイテムを選択して `Enter`
+- **戻る:** `Esc`
+
 ## 📚 参考資料・素材クレジット
 - **デザインパターン参考:** [Refactoring.Guru (Factory Method)](https://refactoring.guru/ja/design-patterns/factory-method/java/example)
 - **BGM・効果音:** [魔王魂](https://maou.audio/)
@@ -53,6 +70,23 @@ I am creating a 2D action RPG for practice, using **Swing** for the user interfa
   [libgdx_2d_action_rpg Repository](https://github.com/yanagikaito/libgdx_2d_action_rpg/tree/master)
 
 ---
+
+## 🎮 Controls
+
+| Action | Key |
+| :--- | :--- |
+| Move | `W` `A` `S` `D` / Arrow Keys |
+| Grab & Throw | `G` |
+| Fireball | `F` |
+| Bomb | `B` |
+| Confirm / Interact / Attack / Talk | `Enter` |
+| Back / Cancel | `Esc` |
+| Options & Language (JA/EN) | Title Screen → Options |
+
+### Shop & Trade
+- **Buy:** Select an item and press `Enter`
+- **Sell:** Select an unequipped item and press `Enter`
+- **Leave:** `Esc`
 
 ## 📚 References & Credits
 - **Design Pattern Reference:** [Refactoring.Guru - Factory Method](https://refactoring.guru/ja/design-patterns/factory-method/java/example)
