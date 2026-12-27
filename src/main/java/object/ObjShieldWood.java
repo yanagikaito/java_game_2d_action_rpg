@@ -3,6 +3,7 @@ package object;
 import entity.Entity;
 import entity.type.ShieldType;
 import frame.FrameApp;
+import game.LanguageManager;
 import window.GameWindow;
 
 import javax.imageio.ImageIO;
@@ -12,14 +13,16 @@ import java.io.IOException;
 public class ObjShieldWood extends Entity {
 
     private GameWindow gameWindow;
+    private LanguageManager languageManager;
 
     public ObjShieldWood(GameWindow gameWindow) {
         super(gameWindow);
         this.gameWindow = gameWindow;
+        this.languageManager = gameWindow.getLanguageManager();
         setType(new ShieldType());
-        setName("木の盾");
+        setName(languageManager.tr("item.wood_shield"));
         setDefenseValue(1);
-        setDescription("[" + getName() + "]\n 木で,できた盾");
+        setDescription("[" + getName() + "]\n" + languageManager.tr("item.wood_shield.desc"));
         setPrice(75);
         try {
 

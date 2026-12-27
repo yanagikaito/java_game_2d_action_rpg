@@ -2,6 +2,7 @@ package ui.state.sleep;
 
 import frame.FrameApp;
 import game.GameState;
+import game.LanguageManager;
 import key.KeyHandler;
 
 import java.awt.*;
@@ -11,7 +12,7 @@ import java.util.List;
 public final class SleepMenuState implements SleepScreenState {
 
     private final SleepScreenContext sleepScreenContext;
-    private final List<String> options = List.of("休む", "去る");
+    private LanguageManager languageManager;
 
     private static final int OPTION_REST = 0;
     private static final int OPTION_EXIT = 1;
@@ -20,12 +21,13 @@ public final class SleepMenuState implements SleepScreenState {
 
     public SleepMenuState(SleepScreenContext sleepScreenContext) {
         this.sleepScreenContext = sleepScreenContext;
+        this.languageManager = sleepScreenContext.gw().getLanguageManager();
     }
 
     @Override
     public void handleKey(int code) {
         KeyHandler keyHandler = sleepScreenContext.kh();
-
+        List<String> options = getOptions();
         // ダイアログ開いた直後のEnter連続暴発防止
         if (skipNextEnter && code == KeyEvent.VK_ENTER) {
             skipNextEnter = false;
@@ -60,11 +62,25 @@ public final class SleepMenuState implements SleepScreenState {
         }
     }
 
+    private List<String> getOptions() {
+        LanguageManager lm = (languageManager != null)
+                ? languageManager
+                : sleepScreenContext.gw().getLanguageManager();
+        if (lm == null) {
+            return List.of("休む", "去る");
+        }
+        return List.of(
+                lm.tr("inn.choice_yes"),
+                lm.tr("shop.choice_leave")
+        );
+    }
+
     @Override
     public void draw(Graphics2D g2) {
 
         int tileSize = FrameApp.getTileSize();
         int cmd = sleepScreenContext.kh().getCommandNum();
+        List<String> options = getOptions();
 
         sleepScreenContext.ui().drawDialogueScreen(g2);
         sleepScreenContext.ui().drawSubWindow(g2, tileSize * 12, tileSize * 5, tileSize * 3, (int) (tileSize * 2.5));

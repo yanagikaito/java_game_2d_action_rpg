@@ -3,6 +3,7 @@ package ui.state.trade;
 import entity.Entity;
 import entity.type.*;
 import frame.FrameApp;
+import game.LanguageManager;
 import key.KeyHandler;
 import npc.NpcMerChant;
 import player.Player;
@@ -17,10 +18,12 @@ import java.util.List;
 public final class TradeBuyState implements TradeScreenState {
 
     private final TradeScreenContext tradeScreenContext;
+    private LanguageManager languageManager;
     private Entity shopEntity;
 
     public TradeBuyState(TradeScreenContext tradeScreenContext) {
         this.tradeScreenContext = tradeScreenContext;
+        this.languageManager = tradeScreenContext.gw().getLanguageManager();
     }
 
     @Override
@@ -129,14 +132,14 @@ public final class TradeBuyState implements TradeScreenState {
         if (price > player.getCoin()) {
             tradeScreenContext.setState(
                     new TradeDialogueState(tradeScreenContext,
-                            "所持金が不足している!",
+                            languageManager.tr("shop.buy.not_enough_coin"),
                             this
                     )
             );
         } else if (player.getInventory().size() >= player.getMaxInventorySize()) {
             tradeScreenContext.setState(
                     new TradeDialogueState(tradeScreenContext,
-                            "これ以上購入できない!!",
+                            languageManager.tr("shop.buy.inventory_full"),
                             this
                     )
             );
@@ -151,11 +154,13 @@ public final class TradeBuyState implements TradeScreenState {
             boolean obtained = player.canObtainItem(toGive);
 
             if (obtained) {
-                tradeScreenContext.setState(new TradeDialogueState(tradeScreenContext, "購入しました", this));
+                tradeScreenContext.setState(new TradeDialogueState(tradeScreenContext,
+                        languageManager.tr("shop.buy.success"), this));
             } else {
                 // 取得失敗（インベントリ満杯など）→ 所持金を戻す or メッセージ
                 player.setCoin(player.getCoin() + price);
-                tradeScreenContext.setState(new TradeDialogueState(tradeScreenContext, "これ以上購入できない!!", this));
+                tradeScreenContext.setState(new TradeDialogueState(tradeScreenContext,
+                        languageManager.tr("shop.buy.inventory_full"), this));
             }
         }
     }
@@ -167,7 +172,7 @@ public final class TradeBuyState implements TradeScreenState {
         int width = tileSize * 6 + tileSize / 2;
         int height = tileSize * 2;
         tradeScreenContext.ui().drawSubWindow(g2, x, y, width, height);
-        g2.drawString("[ESC] 戻る", x + 50, y + 50);
+        g2.drawString(languageManager.tr("shop.back"), x + 50, y + 50);
     }
 
     private void drawPlayerCoinWindow(Graphics2D g2, int tileSize, int coin) {
@@ -177,7 +182,7 @@ public final class TradeBuyState implements TradeScreenState {
         int width = tileSize * 6 + tileSize / 2;
         int height = tileSize * 2;
         tradeScreenContext.ui().drawSubWindow(g2, x, y, width, height);
-        g2.drawString("所持金: " + coin, x + 50, y + 50);
+        g2.drawString(languageManager.tr("char.coin") + coin, x + 50, y + 50);
     }
 
     private void drawPriceWindow(Graphics2D g2, int tileSize, UI ui, List<Entity> inv) {

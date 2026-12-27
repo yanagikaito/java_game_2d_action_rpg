@@ -294,28 +294,29 @@ public class UI {
     }
 
     private BossCutsceneInfo resolveBossCutsceneInfo(Entity boss) {
+        LanguageManager languageManager = gameWindow.getLanguageManager();
         if (boss instanceof MonGreenGoblin) {
             return new BossCutsceneInfo(
-                    "【 始原の森の守護者 】",
-                    "グリーンゴブリン",
+                    languageManager.tr("boss.green_goblin.title"),
+                    languageManager.tr("boss.green_goblin.name"),
                     new Color(100, 255, 100)
             );
         } else if (boss instanceof MonCrabGuardian) {
             return new BossCutsceneInfo(
-                    "【 蒼海の洞窟の番人 】",
-                    "クラブガーディアン",
+                    languageManager.tr("boss.crab_guardian.title"),
+                    languageManager.tr("boss.crab_guardian.name"),
                     new Color(200, 40, 90)
             );
         } else if (boss instanceof MonInfernoRock) {
             return new BossCutsceneInfo(
-                    "【 灼熱の砂漠の覇者 】",
-                    "インフェルノロック",
+                    languageManager.tr("boss.inferno_rock.title"),
+                    languageManager.tr("boss.inferno_rock.name"),
                     new Color(255, 90, 20)
             );
         }
 
         String fallbackName = (boss != null && boss.getName() != null) ? boss.getName() : "BOSS";
-        return new BossCutsceneInfo("【 ボス 】", fallbackName, Color.WHITE);
+        return new BossCutsceneInfo(languageManager.tr("boss.default.title"), fallbackName, Color.WHITE);
     }
 
     private static class BossCutsceneInfo {
@@ -332,6 +333,7 @@ public class UI {
 
     public void drawDialogueSaveScreen(Graphics2D g2) {
 
+        LanguageManager languageManager = gameWindow.getLanguageManager();
         int tileSize = FrameApp.getTileSize();
 
         int frameX = tileSize / 2;
@@ -370,7 +372,7 @@ public class UI {
             String pt = formatPlayTime(meta.getPlayTimeSeconds());
             g2.setFont(g2.getFont().deriveFont(20f));
             g2.setColor(Color.WHITE);
-            g2.drawString("プレイ時間: " + pt, frameX + 8, frameY + tileSize * 2);
+            g2.drawString(languageManager.tr("char.play_time") + pt, frameX + 8, frameY + tileSize * 2);
         }
 
         g2.setColor(Color.WHITE);
@@ -404,7 +406,7 @@ public class UI {
             String pt = formatPlayTime(meta.getPlayTimeSeconds());
             g2.setFont(g2.getFont().deriveFont(20f));
             g2.setColor(Color.WHITE);
-            g2.drawString("プレイ時間: " + pt, frameX + 8, frameY + tileSize * 2);
+            g2.drawString(languageManager.tr("char.play_time") + pt, frameX + 8, frameY + tileSize * 2);
         }
 
         g2.setColor(Color.WHITE);
@@ -438,7 +440,7 @@ public class UI {
             String pt = formatPlayTime(meta.getPlayTimeSeconds());
             g2.setFont(g2.getFont().deriveFont(20f));
             g2.setColor(Color.WHITE);
-            g2.drawString("プレイ時間: " + pt, frameX + 8, frameY + tileSize * 2);
+            g2.drawString(languageManager.tr("char.play_time") + pt, frameX + 8, frameY + tileSize * 2);
         }
 
         g2.setColor(Color.WHITE);
@@ -508,7 +510,7 @@ public class UI {
         g2.setFont(arial80Bold.deriveFont(Font.PLAIN, 60F));
 
         LanguageManager langMgr = gameWindow.getLanguageManager();
-        String title = langMgr.tr("option.title");
+        String title = langMgr.tr("title.options");
         int x = getXForCenteredText(g2, title);
         int y = tileSize * 2;
         g2.drawString(title, x, y);
@@ -617,6 +619,7 @@ public class UI {
 
     public void drawDialogueLoadScreen(Graphics2D g2) {
 
+        LanguageManager languageManager = gameWindow.getLanguageManager();
         int tileSize = FrameApp.getTileSize();
 
         int frameX = tileSize / 2;
@@ -657,7 +660,7 @@ public class UI {
             String pt = formatPlayTime(meta.getPlayTimeSeconds());
             g2.setFont(g2.getFont().deriveFont(20f));
             g2.setColor(Color.WHITE);
-            g2.drawString("プレイ時間: " + pt, frameX + 8, frameY + tileSize * 2);
+            g2.drawString(languageManager.tr("char.play_time") + pt, frameX + 8, frameY + tileSize * 2);
         }
 
         g2.setColor(Color.WHITE);
@@ -695,7 +698,7 @@ public class UI {
             String pt = formatPlayTime(meta.getPlayTimeSeconds());
             g2.setFont(g2.getFont().deriveFont(20f));
             g2.setColor(Color.WHITE);
-            g2.drawString("プレイ時間: " + pt, frameX + 8, frameY + tileSize * 2);
+            g2.drawString(languageManager.tr("char.play_time") + pt, frameX + 8, frameY + tileSize * 2);
         }
 
         g2.setColor(Color.WHITE);
@@ -732,7 +735,7 @@ public class UI {
             String pt = formatPlayTime(meta.getPlayTimeSeconds());
             g2.setFont(g2.getFont().deriveFont(20f));
             g2.setColor(Color.WHITE);
-            g2.drawString("プレイ時間: " + pt, frameX + 8, frameY + tileSize * 2);
+            g2.drawString(languageManager.tr("char.play_time") + pt, frameX + 8, frameY + tileSize * 2);
         }
 
         g2.setColor(Color.WHITE);
@@ -839,6 +842,7 @@ public class UI {
 
     public void drawGameOverScreen(Graphics2D g2) {
 
+        LanguageManager languageManager = gameWindow.getLanguageManager();
         if (!showGameOver) return;
 
         // 赤オーバーレイ
@@ -857,7 +861,7 @@ public class UI {
             String text;
             g2.setFont(g2.getFont().deriveFont(Font.BOLD, 80f));
 
-            text = "ゲームオーバー";
+            text = languageManager.tr("gameover.title");
             g2.setColor(Color.BLACK);
             x = getXForCenteredText(g2, text);
             y = tileSize * 4;
@@ -867,7 +871,7 @@ public class UI {
             g2.drawString(text, x - 4, y - 4);
 
             g2.setFont(g2.getFont().deriveFont(50f));
-            text = "リトライ";
+            text = languageManager.tr("gameover.retry");
             x = getXForCenteredText(g2, text);
             y += tileSize * 4;
             g2.drawString(text, x, y);
@@ -875,7 +879,7 @@ public class UI {
                 g2.drawString(">", x - 40, y);
             }
 
-            text = "タイトルに戻る";
+            text = languageManager.tr("option.back");
             x = getXForCenteredText(g2, text);
             y += 55;
             g2.drawString(text, x, y);
@@ -1040,9 +1044,9 @@ public class UI {
         int tileSize = FrameApp.getTileSize();
         LanguageManager langMgr = gameWindow.getLanguageManager();
 
-        final int frameX = tileSize / 2;
+        final int frameX = tileSize / 10;
         final int frameY = tileSize / 2;
-        final int frameWidth = tileSize * 6;
+        final int frameWidth = (tileSize * 6) + 20;
         final int frameHeight = tileSize * 10;
         drawSubWindow(g2, frameX, frameY, frameWidth, frameHeight);
 
@@ -1071,30 +1075,36 @@ public class UI {
         textY += lineHeight;
         g2.drawString(langMgr.tr("char.coin"), textX, textY);
         textY += lineHeight;
-        g2.drawString(langMgr.tr("char.right"), textX, textY);
+        g2.drawString(langMgr.tr("char.right"), textX - 10, textY);
         textY += lineHeight;
-        g2.drawString(langMgr.tr("char.left"), textX, textY);
+        g2.drawString(langMgr.tr("char.left"), textX - 10, textY + 10);
         textY += lineHeight;
 
 
         // プレイ時間を取得して整形
         long playSeconds = gameWindow.getPlayer().getPlayTimeSeconds();
         String playTimeText = langMgr.tr("char.play_time") + formatPlayTime(playSeconds);
-        g2.drawString(playTimeText, textX - 15, textY + 25);
+        g2.drawString(playTimeText, textX - 10, textY + 25);
 
         // 保存時プレイ時間（ロードされた値）を表示
         long savedSeconds = gameWindow.getLoadedPlayTimeSeconds();
         String savedText;
         if (savedSeconds >= 0 && savedSeconds == playSeconds) {
             savedText = langMgr.tr("char.play_time") + formatPlayTime(savedSeconds);
-            g2.drawString(savedText, textX - 15, textY + 25);
+            g2.drawString(savedText, textX - 10, textY + 25);
         } else {
             savedText = langMgr.tr("char.no_save");
         }
-
-        g2.drawString(gameWindow.getPlayer().getCurrentWeapon().getName(), textX + 140, textY - tileSize - 25);
-        textY += lineHeight;
-        g2.drawString(gameWindow.getPlayer().getCurrentShield().getName(), textX + 140, textY - tileSize - 25);
+        boolean en = gameWindow.getLanguageManager().isEnglish();
+        if (en) {
+            g2.drawString(gameWindow.getPlayer().getCurrentWeapon().getName(), textX + 130, textY - tileSize - 25);
+            textY += lineHeight;
+            g2.drawString(gameWindow.getPlayer().getCurrentShield().getName(), textX + 130, textY - tileSize - 10);
+        } else {
+            g2.drawString(gameWindow.getPlayer().getCurrentWeapon().getName(), textX + 140, textY - tileSize - 25);
+            textY += lineHeight;
+            g2.drawString(gameWindow.getPlayer().getCurrentShield().getName(), textX + 140, textY - tileSize - 10);
+        }
 
         int tailX = (frameX + frameWidth) - 30;
         textY = frameY + tileSize;
@@ -1150,7 +1160,7 @@ public class UI {
 
         int tileSize = FrameApp.getTileSize();
 
-        final int frameX = (tileSize * 6) + 20;
+        final int frameX = (tileSize * 6) + 25;
         final int frameY = (tileSize * 6) - 20;
         final int frameWidth = (tileSize * 3) - 15;
         final int frameHeight = tileSize * 5;
@@ -1296,7 +1306,7 @@ public class UI {
         int tileSize = FrameApp.getTileSize();
 
         if (entity == gameWindow.getPlayer()) {
-            frameX = tileSize * 9;
+            frameX = (tileSize * 9) + 10;
             frameY = tileSize / 2;
             frameWidth = (tileSize * 6) + tileSize / 2;
             frameHeight = tileSize * 5;

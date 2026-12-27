@@ -3,6 +3,7 @@ package npc;
 import entity.Entity;
 import entity.type.NpcMalonyChickenType;
 import frame.FrameApp;
+import game.LanguageManager;
 import map.GameMap;
 import window.GameWindow;
 
@@ -16,7 +17,8 @@ public class NpcMalonyChicken extends Entity {
     private static final String[] DIRECTIONS = {"up", "down", "left", "right"};
     private static final int SPRITE_COUNT = 3;
     private BufferedImage[][] sprites = new BufferedImage[DIRECTIONS.length][SPRITE_COUNT];
-    private boolean following = false;
+    private String[] dialoguesJa = new String[0];
+    private String[] dialoguesEn = new String[0];
     private int questRewardCoins = 100;
     // 会話が終わって選択肢を出したか
     private boolean questOffered = false;
@@ -31,9 +33,12 @@ public class NpcMalonyChicken extends Entity {
 
     private db.MapEvent ev;
 
+    private LanguageManager languageManager;
+
     public NpcMalonyChicken(GameWindow gameWindow, db.MapEvent ev) {
         super(gameWindow);
         this.ev = ev;
+        this.languageManager = gameWindow.getLanguageManager();
         if (ev != null) {
             this.eventId = String.valueOf(ev.getId());
             applyMapEvent(ev);
@@ -65,31 +70,52 @@ public class NpcMalonyChicken extends Entity {
     public void applyMapEvent(db.MapEvent ev) {
         if (ev == null) return;
 
-        // eventId 等の基本情報
         if (ev.getId() != null) this.eventId = ev.getId();
         this.setName(ev.getName());
         this.setTrigger(ev.getTrigger());
 
-        // dialogues を配列にコピー
+        // JA
         java.util.List<String> dlg = ev.getDialogues();
-        if (dlg == null || dlg.isEmpty()) {
-            // 空なら空配列をセットしておく（null 回避）
-            setDialogueArray(new String[0]);
-        } else {
-            String[] arr = new String[dlg.size()];
-            for (int i = 0; i < dlg.size(); i++) {
-                arr[i] = dlg.get(i);
-            }
-            setDialogueArray(arr);
-        }
+        dialoguesJa = (dlg == null) ? new String[0] : dlg.toArray(new String[0]);
 
-        // クエストや meta の反映
+        // EN（空・未設定なら JA にフォールバック）
+        java.util.List<String> dlgEn = ev.getDialoguesEn();
+        dialoguesEn = (dlgEn == null || dlgEn.isEmpty())
+                ? dialoguesJa
+                : dlgEn.toArray(new String[0]);
+
+        syncDialogueLanguage();
+
         this.questOffered = ev.isQuestOffered();
         this.questAccepted = ev.isQuestAccepted();
         this.questCompleted = ev.isQuestCompleted();
         if (ev.getMeta() != null && ev.getMeta().get("reward") instanceof Number) {
             this.questRewardCoins = ((Number) ev.getMeta().get("reward")).intValue();
         }
+    }
+
+    private void syncDialogueLanguage() {
+        String[] target = isEnglish() ? dialoguesEn : dialoguesJa;
+        if (target != null && target.length > 0) {
+            setDialogueArray(target);
+        }
+    }
+
+    private boolean isEnglish() {
+        GameWindow gw = getGameWindow();
+        if (gw == null || gw.getLanguageManager() == null) return false;
+        return gw.getLanguageManager().isEnglish();
+    }
+
+    private String tr(String key, String jaFallback, String enFallback) {
+        GameWindow gw = getGameWindow();
+        if (gw != null && gw.getLanguageManager() != null) {
+            String translated = gw.getLanguageManager().tr(key);
+            if (translated != null && !translated.isBlank() && !translated.equals(key)) {
+                return translated;
+            }
+        }
+        return isEnglish() ? enFallback : jaFallback;
     }
 
     @Override
@@ -105,11 +131,11 @@ public class NpcMalonyChicken extends Entity {
      */
 
     public void checkCoopObjective() {
-
         GameMap map = getGameWindow().getCurrentMap();
         int current = map.countChickens();
         if (!questAccepted || questCompleted) return;
-        getGameWindow().getUi().setCurrentDialogueMessage("残り: " + current + "羽");
+        getGameWindow().getUi().setCurrentDialogueMessage(languageManager.tr("quest.malony.remaining") +
+                current + languageManager.tr("quest.malony.remaining_suffix"));
         if (current <= 0) {
             onQuestObjectiveCompleted();
         }
@@ -117,6 +143,9 @@ public class NpcMalonyChicken extends Entity {
 
     @Override
     public void speak() {
+
+        syncDialogueLanguage();
+
         if (getGameWindow() == null || getGameWindow().getPlayer() == null) {
             showDialogueAndAdvance();
             return;
@@ -128,7 +157,7 @@ public class NpcMalonyChicken extends Entity {
 
         // 1. クエスト完了済みの場合
         if (questCompleted) {
-            getGameWindow().getUi().setCurrentDialogueMessage("本当に助かったわ。ありがとう！");
+            getGameWindow().getUi().setCurrentDialogueMessage(languageManager.tr("quest.malony.completed_talk"));
             return;
         }
 
@@ -210,8 +239,9 @@ public class NpcMalonyChicken extends Entity {
 
     private void offerQuest() {
         this.awaitingChoice = true;
-        String title = "クエストを受けますか？";
-        String[] options = new String[]{"受ける", "断る"};
+        String title = languageManager.tr("quest.malony.choice_title");
+        String[] options = new String[]{languageManager.tr("quest.malony.choice_accept"),
+                languageManager.tr("quest.malony.choice_decline")};
 
         if (getGameWindow() != null && getGameWindow().getUi() != null) {
             getGameWindow().getUi().showChoice(title, options, this);
@@ -223,7 +253,7 @@ public class NpcMalonyChicken extends Entity {
         this.awaitingChoice = false;
         this.questOffered = false; // フラグを戻す
         if (getGameWindow() != null && getGameWindow().getUi() != null) {
-            getGameWindow().getUi().setCurrentDialogueMessage("気が変わったらまた話しかけてね。");
+            getGameWindow().getUi().setCurrentDialogueMessage(languageManager.tr("quest.malony.decline"));
         }
     }
 
@@ -251,7 +281,7 @@ public class NpcMalonyChicken extends Entity {
             // マップモデル（またはデータベース）に最新のイベント状態を反映する
             if (getGameWindow() != null && getGameWindow().getModel() != null) {
                 getGameWindow().getModel().addEvent(this.ev); // モデル内のデータを更新
-                getGameWindow().getUi().setCurrentDialogueMessage("クエストを受けた！");
+                getGameWindow().getUi().setCurrentDialogueMessage(languageManager.tr("quest.malony.accepted"));
             }
         }
     }
@@ -273,7 +303,8 @@ public class NpcMalonyChicken extends Entity {
 
         questCompleted = true;
         questAccepted = false;
-        getGameWindow().getUi().setCurrentDialogueMessage("クエスト完了！ " + questRewardCoins + "ヴェールを受け取ったよ。");
+        getGameWindow().getUi().setCurrentDialogueMessage(languageManager.tr("quest.malony.completed_title")
+                + questRewardCoins + languageManager.tr("quest.malony.completed_reward"));
         getGameWindow().getSoundmanager().questChickenCompleteWAV("sound/chicken-quest-completed.wav");
 
     }
