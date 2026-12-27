@@ -2,6 +2,7 @@ package ui.state.trade;
 
 import entity.Entity;
 import frame.FrameApp;
+import game.LanguageManager;
 import key.KeyHandler;
 import player.Player;
 import ui.UI;
@@ -14,9 +15,11 @@ import java.util.List;
 public final class TradeSellState implements TradeScreenState {
 
     private final TradeScreenContext tradeScreenContext;
+    private LanguageManager languageManager;
 
     public TradeSellState(TradeScreenContext tradeScreenContext) {
         this.tradeScreenContext = tradeScreenContext;
+        this.languageManager = tradeScreenContext.gw().getLanguageManager();
     }
 
     @Override
@@ -110,7 +113,7 @@ public final class TradeSellState implements TradeScreenState {
             // 売却ポップやダイアログを出す（任意）
             tradeScreenContext.setState(
                     new TradeDialogueState(tradeScreenContext,
-                            String.format("%s を1個売却した。", item.getName()),
+                            String.format(languageManager.tr("shop.sell.one"), item.getName()),
                             this
                     )
             );
@@ -121,7 +124,7 @@ public final class TradeSellState implements TradeScreenState {
 
             tradeScreenContext.setState(
                     new TradeDialogueState(tradeScreenContext,
-                            String.format("%s を売却した。", item.getName()),
+                            String.format(languageManager.tr("shop.sell.all"), item.getName()),
                             this
                     )
             );
@@ -133,7 +136,7 @@ public final class TradeSellState implements TradeScreenState {
         tradeScreenContext.setState(
                 new TradeDialogueState(
                         tradeScreenContext,
-                        "売却するアイテムがない!",
+                        languageManager.tr("shop.sell.no_item"),
                         this   // SellState に戻る
                 )
         );
@@ -143,7 +146,7 @@ public final class TradeSellState implements TradeScreenState {
         tradeScreenContext.setState(
                 new TradeDialogueState(
                         tradeScreenContext,
-                        "装備中のアイテムは売却できない!",
+                        languageManager.tr("shop.sell.equipped"),
                         this  // SellState に戻る
                 )
         );
@@ -156,7 +159,7 @@ public final class TradeSellState implements TradeScreenState {
         int width = tileSize * 6 + tileSize / 2;
         int height = tileSize * 2;
         tradeScreenContext.ui().drawSubWindow(g2, x, y, width, height);
-        g2.drawString("[ESC] 戻る", x + 50, y + 50);
+        g2.drawString(languageManager.tr("shop.back"), x + 50, y + 50);
     }
 
     private void drawPlayerCoinWindow(Graphics2D g2, int tileSize, int coin) {
@@ -166,7 +169,7 @@ public final class TradeSellState implements TradeScreenState {
         int width = tileSize * 6 + tileSize / 2;
         int height = tileSize * 2;
         tradeScreenContext.ui().drawSubWindow(g2, x, y, width, height);
-        g2.drawString("所持金: " + coin, x + 50, y + 50);
+        g2.drawString(languageManager.tr("char.coin") + coin, x + 50, y + 50);
     }
 
     private void drawPriceWindow(Graphics2D g2, int tileSize, UI ui, List<Entity> inv) {

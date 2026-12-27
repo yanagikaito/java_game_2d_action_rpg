@@ -3,6 +3,7 @@ package object;
 import entity.Entity;
 import entity.type.SwordType;
 import frame.FrameApp;
+import game.LanguageManager;
 import window.GameWindow;
 
 import javax.imageio.ImageIO;
@@ -12,15 +13,17 @@ import java.io.IOException;
 public class ObjSwordNormal extends Entity {
 
     private GameWindow gameWindow;
+    private LanguageManager languageManager;
 
     public ObjSwordNormal(GameWindow gameWindow) {
         super(gameWindow);
         this.gameWindow = gameWindow;
+        this.languageManager = gameWindow.getLanguageManager();
         setType(new SwordType());
-        setName("普通の剣");
+        setName(languageManager.tr("item.normal_sword"));
         setAttackValue(1);
         setKnockBackPower(2);
-        setDescription("[" + getName() + "]\n 古くからある剣");
+        setDescription("[" + getName() + "]\n" + languageManager.tr("item.normal_sword.desc"));
         setPrice(100);
         try {
 

@@ -2,6 +2,7 @@ package ui.state.trade;
 
 import frame.FrameApp;
 import game.GameState;
+import game.LanguageManager;
 import key.KeyHandler;
 
 import java.awt.*;
@@ -13,17 +14,18 @@ import static ui.state.trade.TradeOptionConstants.*;
 public final class TradeMenuState implements TradeScreenState {
 
     private final TradeScreenContext tradeScreenContext;
-    private final List<String> options = List.of("買う", "売る", "去る");
+    private LanguageManager languageManager;
     private boolean skipNextEnter = true;
 
     public TradeMenuState(TradeScreenContext tradeScreenContext) {
         this.tradeScreenContext = tradeScreenContext;
+        this.languageManager = tradeScreenContext.gw().getLanguageManager();
     }
 
     @Override
     public void handleKey(int code) {
-
         KeyHandler keyHandler = tradeScreenContext.kh();
+        List<String> options = getOptions();
 
         if (skipNextEnter && code == KeyEvent.VK_ENTER) {
             skipNextEnter = false;
@@ -54,11 +56,26 @@ public final class TradeMenuState implements TradeScreenState {
         }
     }
 
+    private List<String> getOptions() {
+        LanguageManager lm = (languageManager != null)
+                ? languageManager
+                : tradeScreenContext.gw().getLanguageManager();
+        if (lm == null) {
+            return List.of("買う", "売る", "去る");
+        }
+        return List.of(
+                lm.tr("shop.choice_buy"),
+                lm.tr("shop.choice_sell"),
+                lm.tr("shop.choice_leave")
+        );
+    }
+
     @Override
     public void draw(Graphics2D g2) {
 
         int tileSize = FrameApp.getTileSize();
         int cmd = tradeScreenContext.kh().getCommandNum();
+        List<String> options = getOptions();
 
         tradeScreenContext.ui().drawDialogueScreen(g2);
         tradeScreenContext.ui().drawSubWindow(g2, tileSize * 12, tileSize * 5, tileSize * 3, (int) (tileSize * 3.5));

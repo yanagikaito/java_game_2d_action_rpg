@@ -17,6 +17,8 @@ public class NpcInnkeeper extends Entity {
     private static final String[] DIRECTIONS = {"up", "down", "left", "right"};
     private static final int SPRITE_COUNT = 3;
     private BufferedImage[][] sprites = new BufferedImage[DIRECTIONS.length][SPRITE_COUNT];
+    private String[] dialoguesJa = new String[0];
+    private String[] dialoguesEn = new String[0];
     private int dialogueIndex = 0;
     private String eventId;
 
@@ -65,22 +67,36 @@ public class NpcInnkeeper extends Entity {
         this.setName(ev.getName());
         this.setTrigger(ev.getTrigger());
 
-        // dialogues を配列にコピー
+        // JA
         java.util.List<String> dlg = ev.getDialogues();
-        if (dlg == null || dlg.isEmpty()) {
-            // 空なら空配列をセットしておく（null 回避）
-            setDialogueArray(new String[0]);
-        } else {
-            String[] arr = new String[dlg.size()];
-            for (int i = 0; i < dlg.size(); i++) {
-                arr[i] = dlg.get(i);
-            }
-            setDialogueArray(arr);
+        dialoguesJa = (dlg == null) ? new String[0] : dlg.toArray(new String[0]);
+
+        // EN（空・未設定なら JA にフォールバック）
+        java.util.List<String> dlgEn = ev.getDialoguesEn();
+        dialoguesEn = (dlgEn == null || dlgEn.isEmpty())
+                ? dialoguesJa
+                : dlgEn.toArray(new String[0]);
+
+        syncDialogueLanguage();
+    }
+
+    private void syncDialogueLanguage() {
+        String[] target = isEnglish() ? dialoguesEn : dialoguesJa;
+        if (target != null && target.length > 0) {
+            setDialogueArray(target);
         }
+    }
+
+    private boolean isEnglish() {
+        GameWindow gw = getGameWindow();
+        if (gw == null || gw.getLanguageManager() == null) return false;
+        return gw.getLanguageManager().isEnglish();
     }
 
     @Override
     public void speak() {
+
+        syncDialogueLanguage();
 
         GameWindow gameWindow = getGameWindow();
         super.speak();

@@ -3,6 +3,7 @@ package object;
 import entity.Entity;
 import entity.type.LanternType;
 import frame.FrameApp;
+import game.LanguageManager;
 import window.GameWindow;
 
 import javax.imageio.ImageIO;
@@ -13,17 +14,17 @@ import java.io.IOException;
 public class ObjLantern extends Entity {
 
     private GameWindow gameWindow;
+    private LanguageManager languageManager;
     private static final int DEFAULT_RADIUS = 250;
     private static final float DEFAULT_INTENSITY = 1.0f;
 
     public ObjLantern(GameWindow gameWindow) {
-
         super(gameWindow);
         this.gameWindow = gameWindow;
-
+        this.languageManager = gameWindow.getLanguageManager();
         setType(new LanternType());
-        setName("ランタン");
-        setDescription("[" + getName() + "]\n周囲を照らす。");
+        setName(languageManager.tr("item.lantern"));
+        setDescription("[" + getName() + "]\n" + languageManager.tr("item.lantern.desc"));
 
         try {
 
