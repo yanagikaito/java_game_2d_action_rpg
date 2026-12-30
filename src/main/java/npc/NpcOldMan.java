@@ -291,7 +291,9 @@ public class NpcOldMan extends Entity {
 
         int fragmentCount = getGameWindow().getPlayer().getGreenForceFragmentCount();
         String targetId;
-        if (fragmentCount >= 2) {
+        if (fragmentCount >= 3) {
+            targetId = "ev_1a2c6c1c788_82b6"; // 3枚所持
+        } else if (fragmentCount == 2) {
             targetId = "ev_1a23bc1bf08_be13"; // 2枚所持時
         } else if (fragmentCount == 1) {
             targetId = "ev_1a1f84ed29b_6b4a"; // 1枚所持時
