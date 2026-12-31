@@ -208,12 +208,14 @@ public class GameWindow extends JPanel implements Window, Runnable {
     private String resolveOldManEventId() {
         int count = (player != null) ? player.getGreenForceFragmentCount() : -1;
         String resolved;
-        if (count == 1) {
-            resolved = "ev_1a1f84ed29b_6b4a";
+        if (count >= 3) {
+            resolved = "ev_1a2c6c1c788_82b6"; // 3枚以上
         } else if (count == 2) {
-            resolved = "ev_1a23bc1bf08_be13";
+            resolved = "ev_1a23bc1bf08_be13"; // 2枚所持
+        } else if (count == 1) {
+            resolved = "ev_1a1f84ed29b_6b4a"; // 1枚所持
         } else {
-            resolved = "ev_19f0d3eff03_e5c1";
+            resolved = "ev_19f0d3eff03_e5c1"; // 0枚
         }
         System.out.println("[OldMan] fragmentCount=" + count + " -> resolvedId=" + resolved);
         return resolved;
@@ -854,11 +856,27 @@ public class GameWindow extends JPanel implements Window, Runnable {
         if (deltaSeconds > 1.0) deltaSeconds = 1.0;
         lastUpdateTimeNano = nowNano;
 
+        // ポーズ中は遷移・プレイ時間ともに止める
+        if (gameState == GameState.PAUSE) {
+            return;
+        }
+
         // プレイ時間更新（1秒刻みで増える）
-        player.updatePlayTime(deltaSeconds);
+        if (player != null) {
+            player.updatePlayTime(deltaSeconds);
+        }
+
 
         if (gameState == GameState.PLAY) {
 
+            // フェードアウト／フェードインの進行（PLAY以外へ切り替わっても止めない）
+            if (eventHandler != null) {
+                eventHandler.updateTransition();
+                if (eventHandler.isOnTransition()) {
+                    updateTransition();
+                    return;
+                }
+            }
             if (onTransition) {
                 updateTransition();
                 return;
@@ -1295,6 +1313,11 @@ public class GameWindow extends JPanel implements Window, Runnable {
 
             // シェイクを元に戻す（UIの黒帯やデバッグ文字を揺らさないため）
             g2.translate(-shakeX, -shakeY);
+
+            // グニャグニャ歪み＋フェードアウト／フェードインのオーバーレイ
+            if (eventHandler != null) {
+                eventHandler.drawTransitionOverlay(g2);
+            }
 
             // ボス演出用のUI（黒帯や文字カットイン）を一番上に描画
             if (gameState == GameState.BOSS_CUTSCENE && ui != null) {
