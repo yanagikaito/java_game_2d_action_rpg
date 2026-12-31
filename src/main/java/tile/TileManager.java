@@ -38,6 +38,7 @@ public class TileManager {
     public static final int INFERNO_ROCK_BOSS_TILE = 26;
     public static final int DESERT_TRANSITION_ID = 28;
     public static final int DESERT_ENTRANCE_ID = 29;
+    public static final int WIND_TILE_ID = 30;
 
     // 水アニメ関連
     private BufferedImage[] waterFrames;
@@ -45,10 +46,17 @@ public class TileManager {
     private double waterAnimTime = 0.0;
     private final double waterFrameTime = 0.12; // 秒
     private double waterOffsetX = 0.0;
-    private double waterSpeed = 30.0; // px/sec（調整可）
+    // 1秒間に30px
+    private double waterSpeed = 30.0;
 
     private WaterEffectManager waterEffectManager;
 
+    // 渦巻く気流タイル関連
+    private BufferedImage[] windFrames;
+    private BufferedImage windTexture;
+    private double windAnimTime = 0.0;
+    private final double windFrameTime = 0.12;
+    private double windAngle = 0.0;
 
     // パーティクル（しぶき）
     private final List<WaterSplash> waterParticles = new ArrayList<>();
@@ -56,7 +64,7 @@ public class TileManager {
 
     public TileManager(GameWindow gameWindow) {
         this.gameWindow = gameWindow;
-        tiles = new Tile[30];
+        tiles = new Tile[31];
         mapTileNum = new int[FrameApp.getMaxWorldCol()][FrameApp.getMaxWorldRow()];
         loadTileImages();
         loadMap(1);
@@ -199,6 +207,29 @@ public class TileManager {
             tiles[29] = new Tile();
             tiles[29].image = ImageIO.read(getClass().getClassLoader().getResourceAsStream("tile/desert_entrance.png"));
 
+            tiles[30] = new Tile();
+            windFrames = new BufferedImage[20];
+            windFrames[0] = ImageIO.read(getClass().getClassLoader().getResourceAsStream("tile/warp/tile_wind_altar_warp-1.png"));
+            windFrames[1] = ImageIO.read(getClass().getClassLoader().getResourceAsStream("tile/warp/tile_wind_altar_warp-2.png"));
+            windFrames[2] = ImageIO.read(getClass().getClassLoader().getResourceAsStream("tile/warp/tile_wind_altar_warp-3.png"));
+            windFrames[3] = ImageIO.read(getClass().getClassLoader().getResourceAsStream("tile/warp/tile_wind_altar_warp-4.png"));
+            windFrames[4] = ImageIO.read(getClass().getClassLoader().getResourceAsStream("tile/warp/tile_wind_altar_warp-5.png"));
+            windFrames[5] = ImageIO.read(getClass().getClassLoader().getResourceAsStream("tile/warp/tile_wind_altar_warp-6.png"));
+            windFrames[6] = ImageIO.read(getClass().getClassLoader().getResourceAsStream("tile/warp/tile_wind_altar_warp-7.png"));
+            windFrames[7] = ImageIO.read(getClass().getClassLoader().getResourceAsStream("tile/warp/tile_wind_altar_warp-8.png"));
+            windFrames[8] = ImageIO.read(getClass().getClassLoader().getResourceAsStream("tile/warp/tile_wind_altar_warp-9.png"));
+            windFrames[9] = ImageIO.read(getClass().getClassLoader().getResourceAsStream("tile/warp/tile_wind_altar_warp-10.png"));
+            windFrames[10] = ImageIO.read(getClass().getClassLoader().getResourceAsStream("tile/warp/tile_wind_altar_warp-11.png"));
+            windFrames[11] = ImageIO.read(getClass().getClassLoader().getResourceAsStream("tile/warp/tile_wind_altar_warp-12.png"));
+            windFrames[12] = ImageIO.read(getClass().getClassLoader().getResourceAsStream("tile/warp/tile_wind_altar_warp-13.png"));
+            windFrames[13] = ImageIO.read(getClass().getClassLoader().getResourceAsStream("tile/warp/tile_wind_altar_warp-14.png"));
+            windFrames[14] = ImageIO.read(getClass().getClassLoader().getResourceAsStream("tile/warp/tile_wind_altar_warp-15.png"));
+            windFrames[15] = ImageIO.read(getClass().getClassLoader().getResourceAsStream("tile/warp/tile_wind_altar_warp-16.png"));
+            windFrames[16] = ImageIO.read(getClass().getClassLoader().getResourceAsStream("tile/warp/tile_wind_altar_warp-17.png"));
+            windFrames[17] = ImageIO.read(getClass().getClassLoader().getResourceAsStream("tile/warp/tile_wind_altar_warp-18.png"));
+            windFrames[18] = ImageIO.read(getClass().getClassLoader().getResourceAsStream("tile/warp/tile_wind_altar_warp-19.png"));
+            windFrames[19] = ImageIO.read(getClass().getClassLoader().getResourceAsStream("tile/warp/tile_wind_altar_warp-20.png"));
+            windTexture = windFrames[0];
         } catch (IOException e) {
             e.printStackTrace();
         }
@@ -230,14 +261,22 @@ public class TileManager {
      */
 
     public void update(double deltaSeconds) {
+
         // 水アニメ更新
         if (waterFrames != null && waterFrames.length > 0) {
             waterAnimTime += deltaSeconds;
-            int frameIndex = (int) (waterAnimTime / waterFrameTime) % waterFrames.length;
-            waterTexture = waterFrames[frameIndex];
+            int waterFrameIndex = (int) (waterAnimTime / waterFrameTime) % waterFrames.length;
+            waterTexture = waterFrames[waterFrameIndex];
         }
         if (waterTexture != null) {
             waterOffsetX = (waterOffsetX + waterSpeed * deltaSeconds) % waterTexture.getWidth();
+        }
+
+        // 渦巻く気流アニメ更新（台は固定・中心だけ回転）
+        if (windFrames != null && windFrames.length > 0) {
+            windAnimTime += deltaSeconds;
+            int windFrameIndex = (int) (windAnimTime / windFrameTime) % windFrames.length;
+            windTexture = windFrames[windFrameIndex];
         }
 
         // パーティクル更新（後方から削除）
@@ -321,6 +360,59 @@ public class TileManager {
                 }
             }
             g2.setClip(oldClip);
+        }
+
+        // windTexture
+        if (windTexture != null) {
+
+            Shape oldClip = g2.getClip();
+            Object oldInterp = g2.getRenderingHint(RenderingHints.KEY_INTERPOLATION);
+            g2.setRenderingHint(RenderingHints.KEY_INTERPOLATION, RenderingHints.VALUE_INTERPOLATION_BILINEAR);
+
+            for (int row = 0; row < FrameApp.getMaxWorldRow(); row++) {
+                for (int col = 0; col < FrameApp.getMaxWorldCol(); col++) {
+                    if (mapTileNum[col][row] != WIND_TILE_ID) continue;
+
+                    int worldX = col * tileSize;
+                    int worldY = row * tileSize;
+                    if (worldX + tileSize < viewX || worldX > viewX + viewW ||
+                            worldY + tileSize < viewY || worldY > viewY + viewH) continue;
+
+                    int screenX = worldX - viewX;
+                    int screenY = worldY - viewY;
+
+                    // 固定の土台を描いて黒背景を防ぐ
+                    if (tiles[MEADOW_TILE_ID] != null && tiles[MEADOW_TILE_ID].image != null) {
+                        g2.drawImage(tiles[MEADOW_TILE_ID].image, screenX, screenY, tileSize, tileSize, null);
+                    }
+
+                    // タイル枠内にクリップし、角の隙間が出ないよう少し大きめに回転描画
+                    g2.setClip(screenX, screenY, tileSize, tileSize);
+
+                    double cx = screenX + tileSize / 2.0;
+                    double cy = screenY + tileSize / 2.0;
+                    // 回転時の角欠け防止
+                    double drawSize = tileSize * 1.15;
+
+                    var oldTx = g2.getTransform();
+                    g2.translate(cx, cy);
+                    g2.rotate(windAngle);
+                    g2.drawImage(
+                            windTexture,
+                            (int) Math.round(-drawSize / 2.0),
+                            (int) Math.round(-drawSize / 2.0),
+                            (int) Math.round(drawSize),
+                            (int) Math.round(drawSize),
+                            null
+                    );
+                    g2.setTransform(oldTx);
+                    g2.setClip(oldClip);
+                }
+            }
+
+            if (oldInterp != null) {
+                g2.setRenderingHint(RenderingHints.KEY_INTERPOLATION, oldInterp);
+            }
         }
 
         // パーティクル描画（しぶき）
