@@ -3,14 +3,13 @@ package frame;
 
 public class FrameApp {
 
-    private static final int maxScreenRow = 16;
-    private static final int maxScreenCol = 13;
+    private static final int maxScreenCol = 16;
+    private static final int maxScreenRow = 13;
     private static final int tileSize = createSize();
-    private static final int screenWidth = tileSize * maxScreenRow;
-    private static final int screenHeight = tileSize * maxScreenCol;
-    private static final int maxWorldRow = 50;
+    private static final int screenWidth = tileSize * maxScreenCol;
+    private static final int screenHeight = tileSize * maxScreenRow;
     private static final int maxWorldCol = 50;
-
+    private static final int maxWorldRow = 50;
 
     public static FrameSize baseDisplay() {
 
